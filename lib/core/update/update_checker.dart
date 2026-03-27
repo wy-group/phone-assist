@@ -1,18 +1,52 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:http/http.dart' as http;
+
+class ReleaseAsset {
+  final String name;
+  final String downloadUrl;
+  final int size;
+
+  const ReleaseAsset({
+    required this.name,
+    required this.downloadUrl,
+    required this.size,
+  });
+}
 
 class ReleaseInfo {
   final String version;
   final String htmlUrl;
   final String body;
   final String publishedAt;
+  final List<ReleaseAsset> assets;
 
   const ReleaseInfo({
     required this.version,
     required this.htmlUrl,
     required this.body,
     required this.publishedAt,
+    this.assets = const [],
   });
+
+  /// Get the download asset matching current platform.
+  ReleaseAsset? get platformAsset {
+    final keyword = Platform.isMacOS
+        ? 'macos'
+        : Platform.isLinux
+            ? 'linux'
+            : Platform.isWindows
+                ? 'windows'
+                : '';
+    if (keyword.isEmpty) return null;
+    try {
+      return assets.firstWhere(
+        (a) => a.name.toLowerCase().contains(keyword),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
 }
 
 class UpdateChecker {
@@ -37,11 +71,22 @@ class UpdateChecker {
       final latestVersion = tagName.startsWith('v') ? tagName.substring(1) : tagName;
 
       if (_isNewer(latestVersion, currentVersion)) {
+        final rawAssets = data['assets'] as List<dynamic>? ?? [];
+        final assets = rawAssets.map((a) {
+          final map = a as Map<String, dynamic>;
+          return ReleaseAsset(
+            name: map['name'] as String? ?? '',
+            downloadUrl: map['browser_download_url'] as String? ?? '',
+            size: map['size'] as int? ?? 0,
+          );
+        }).toList();
+
         return ReleaseInfo(
           version: latestVersion,
           htmlUrl: data['html_url'] as String? ?? '',
           body: data['body'] as String? ?? '',
           publishedAt: data['published_at'] as String? ?? '',
+          assets: assets,
         );
       }
       return null;
