@@ -828,6 +828,8 @@ abstract class AppLocalizations {
   ///
   /// In zh, this message translates to:
   /// **'已充满'**
+  String get notChargingStatus;
+
   String get fullStatus;
 
   /// No description provided for @unknownStatus.

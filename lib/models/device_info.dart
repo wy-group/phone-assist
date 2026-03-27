@@ -1,6 +1,7 @@
 enum BatteryStatus {
   charging,
   discharging,
+  notCharging,
   full,
   unknown;
 
@@ -10,6 +11,8 @@ enum BatteryStatus {
         return BatteryStatus.charging;
       case '3':
         return BatteryStatus.discharging;
+      case '4':
+        return BatteryStatus.notCharging;
       case '5':
         return BatteryStatus.full;
       default:

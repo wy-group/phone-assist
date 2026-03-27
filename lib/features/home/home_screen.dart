@@ -171,6 +171,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         return l10n.chargingStatus;
       case BatteryStatus.discharging:
         return l10n.dischargingStatus;
+      case BatteryStatus.notCharging:
+        return l10n.notChargingStatus;
       case BatteryStatus.full:
         return l10n.fullStatus;
       case BatteryStatus.unknown:

@@ -401,6 +401,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dischargingStatus => 'Discharging';
 
   @override
+  String get notChargingStatus => 'Not Charging';
+
+  @override
   String get fullStatus => 'Full';
 
   @override

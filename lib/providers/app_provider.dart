@@ -49,7 +49,7 @@ class AppNotifier extends StateNotifier<AppState> {
     final output = await AdbTool.exec('pm list packages -f -3');
     final list = <AppInfo>[];
     for (final line in output.split('\n')) {
-      final match = RegExp(r'package:(.+)=([\w\.]+)').firstMatch(line);
+      final match = RegExp(r'package:(.+)=([\w\.\-\+]+)').firstMatch(line);
       if (match != null) {
         final packageName = match.group(2)!;
         final name = packageName.split('.').last;
@@ -124,17 +124,15 @@ class AppNotifier extends StateNotifier<AppState> {
             showTip('Uninstall failed');
           }
         case AdbFunctionType.launch:
-          await AdbTool.exec(
-              'monkey -p $pkg -c android.intent.category.LAUNCHER 1');
-          showTip('Launch successful: $pkg');
+          final launched = await AdbTool.launchApp(pkg);
+          showTip(launched ? 'Launch successful: $pkg' : 'Launch failed: $pkg');
         case AdbFunctionType.forceStop:
           await AdbTool.exec('am force-stop $pkg');
           showTip('App stopped: $pkg');
         case AdbFunctionType.restartApp:
           await AdbTool.exec('am force-stop $pkg');
           await Future.delayed(const Duration(milliseconds: 300));
-          await AdbTool.exec(
-              'monkey -p $pkg -c android.intent.category.LAUNCHER 1');
+          await AdbTool.launchApp(pkg);
           showTip('App restarted: $pkg');
         case AdbFunctionType.clearData:
           final result = await AdbTool.exec('pm clear $pkg');
@@ -144,8 +142,7 @@ class AppNotifier extends StateNotifier<AppState> {
         case AdbFunctionType.clearAndRestart:
           await AdbTool.exec('pm clear $pkg');
           await Future.delayed(const Duration(milliseconds: 300));
-          await AdbTool.exec(
-              'monkey -p $pkg -c android.intent.category.LAUNCHER 1');
+          await AdbTool.launchApp(pkg);
           showTip('Clear and restart successful: $pkg');
         case AdbFunctionType.resetPermissions:
           await AdbTool.exec('pm reset-permissions $pkg');
@@ -153,8 +150,7 @@ class AppNotifier extends StateNotifier<AppState> {
         case AdbFunctionType.resetPermissionsAndRestart:
           await AdbTool.exec('pm reset-permissions $pkg');
           await Future.delayed(const Duration(milliseconds: 300));
-          await AdbTool.exec(
-              'monkey -p $pkg -c android.intent.category.LAUNCHER 1');
+          await AdbTool.launchApp(pkg);
           showTip('Permissions reset and restarted: $pkg');
         case AdbFunctionType.grantAllPermissions:
           final dump = await AdbTool.exec('dumpsys package $pkg');
@@ -187,7 +183,8 @@ class AppNotifier extends StateNotifier<AppState> {
 
   Future<void> _exportApk(String packageName) async {
     final pathResult = await AdbTool.exec('pm path $packageName');
-    final apkPath = pathResult.split(':').elementAtOrNull(1)?.trim();
+    // Output format: "package:/data/app/.../base.apk"
+    final apkPath = RegExp(r'package:(.+)').firstMatch(pathResult)?.group(1)?.trim();
     if (apkPath == null || apkPath.isEmpty) {
       showTip('Failed to get install path');
       return;

@@ -398,6 +398,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dischargingStatus => '放电中';
 
   @override
+  String get notChargingStatus => '未充电';
+
+  @override
   String get fullStatus => '已充满';
 
   @override
