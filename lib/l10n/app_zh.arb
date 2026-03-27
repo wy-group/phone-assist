@@ -1,0 +1,259 @@
+{
+  "@@locale": "zh",
+  "home": "首页",
+  "common": "常用",
+  "app": "应用",
+  "settings": "设置",
+
+  "selectDevice": "选择设备",
+  "noDevice": "无设备",
+  "noDeviceAvailable": "没有可用的设备",
+  "refresh": "刷新",
+  "disconnect": "断开连接",
+  "cpu": "CPU",
+  "memoryUsage": "内存占用",
+  "storageUsage": "存储占用",
+  "battery": "电池",
+  "deviceInfo": "设备信息",
+  "selectDeviceHint": "请选择一个设备以查看其信息。",
+  "noDeviceInfo": "未能获取到设备详细信息。",
+
+  "commonFunctions": "常用功能",
+  "installApp": "安装应用",
+  "installing": "正在安装...",
+  "installSuccess": "安装成功",
+  "installFailed": "安装失败",
+  "apkNotSelected": "未选择 APK 文件或选择有误。",
+
+  "inputText": "输入文本",
+  "screenshot": "截图保存",
+  "folderNotSelected": "未选择文件夹",
+  "screenshotSuccess": "截图保存成功！",
+  "screenshotFailed": "截图失败",
+  "viewActivity": "查看Activity",
+  "readClipboard": "读取剪贴板",
+  "currentActivity": "当前 Activity:\n\n{activity}",
+  "@currentActivity": {
+    "placeholders": {
+      "activity": { "type": "String" }
+    }
+  },
+  "activityNotFound": "无法获取 Activity",
+
+  "systemFunctions": "系统功能",
+  "rebootDevice": "重启设备",
+  "isRooted": "是否已Root",
+  "wifiInfo": "WiFi信息",
+  "cpuInfo": "CPU情况",
+  "networkStatus": "网络状态",
+  "batteryStatus": "电池状态",
+  "screenResolution": "屏幕分辨率",
+  "developerOptions": "开发者界面",
+
+  "inputHint": "请输入文本",
+  "escapeSpaces": "转义空格 (%s)",
+  "cancel": "取消",
+  "confirm": "确定",
+  "tipTitle": "提示",
+
+  "selectAApp": "请选择一个应用",
+  "selectApp": "选择应用",
+  "appInfoSectionTitle": "应用信息",
+  "appFunctionsSectionTitle": "应用功能",
+  "uninstallApp": "卸载应用",
+  "launchApp": "启动应用",
+  "stopApp": "停止运行",
+  "restartApp": "重启应用",
+  "clearData": "清除数据",
+  "clearAndRestart": "清除并重启",
+  "resetPermissions": "重置权限",
+  "resetPermissionsAndRestart": "重置权限并重启",
+  "grantAllPermissions": "授权所有权限",
+  "viewInstallPath": "查看安装路径",
+  "exportApk": "导出Apk",
+  "appSize": "应用大小",
+
+  "dialogSelectAppFirst": "请先选择一个应用",
+  "dialogUninstallSuccess": "卸载成功：{name}",
+  "@dialogUninstallSuccess": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "dialogUninstallFailed": "卸载失败",
+  "dialogLaunchSuccess": "启动成功：{name}",
+  "@dialogLaunchSuccess": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "dialogLaunchFailed": "启动失败",
+  "dialogStopSuccess": "已停止运行：{name}",
+  "@dialogStopSuccess": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "dialogStopFailed": "停止失败",
+  "dialogRestartSuccess": "已重启应用：{name}",
+  "@dialogRestartSuccess": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "dialogClearSuccess": "清除成功：{name}",
+  "@dialogClearSuccess": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "dialogClearFailed": "清除失败",
+  "dialogClearAndRestartSuccess": "清除并重启成功：{name}",
+  "@dialogClearAndRestartSuccess": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "dialogResetPermissionsSuccess": "已重置权限：{name}",
+  "@dialogResetPermissionsSuccess": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "dialogResetPermissionsFailed": "重置失败",
+  "dialogResetPermissionsAndRestartSuccess": "已重置权限并重启：{name}",
+  "@dialogResetPermissionsAndRestartSuccess": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "dialogGrantSuccess": "授权完成：{name}",
+  "@dialogGrantSuccess": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "dialogGrantFailed": "授权失败",
+  "dialogGetPathFailed": "获取路径失败",
+  "dialogExportSuccess": "导出成功：{path}",
+  "@dialogExportSuccess": {
+    "placeholders": { "path": { "type": "String" } }
+  },
+  "dialogExportFailed": "导出失败",
+  "dialogNoExportPath": "未选择导出路径",
+  "dialogGetInstallPathFailed": "获取安装路径失败",
+  "dialogQueryFailed": "查询失败",
+  "dialogOperationSuccess": "操作成功：{result}",
+  "@dialogOperationSuccess": {
+    "placeholders": { "result": { "type": "String" } }
+  },
+  "dialogOperationFailed": "操作失败：{error}",
+  "@dialogOperationFailed": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+  "dialogUnknownError": "未知错误",
+  "appInfoNoDetail": "未能获取到应用详细信息。",
+  "appInfoPlaceholder": "请选择一个应用以查看其信息。",
+
+  "adbPathSetting": "ADB路径设置",
+  "currentAdbPath": "当前ADB路径",
+  "selectAdbPath": "选择ADB路径",
+  "adbPathSetSuccess": "ADB路径设置成功！",
+  "languageSetting": "语言设置",
+  "selectLanguage": "选择语言",
+  "chinese": "中文",
+  "english": "English",
+  "languageChanged": "语言切换成功！",
+  "restartRequired": "请重启应用以应用语言更改。",
+
+  "notSet": "未设置",
+  "unknown": "未知",
+  "none": "无",
+  "yes": "是",
+  "no": "否",
+  "loading": "加载中...",
+  "noAppsFound": "未找到应用",
+  "inputSuccess": "输入成功",
+  "inputFailed": "输入失败",
+
+  "androidVersion": "Android 版本",
+  "sdkVersion": "SDK",
+  "deviceModel": "设备型号",
+  "manufacturer": "厂商",
+  "romVersion": "ROM版本",
+  "buildFingerprint": "Build Fingerprint",
+  "ipAddress": "IP 地址",
+  "macAddress": "MAC 地址",
+  "batteryLevel": "电量",
+  "cpuUsage": "CPU",
+  "memory": "内存",
+  "storage": "存储",
+  "chargingStatus": "正在充电",
+  "dischargingStatus": "放电中",
+  "fullStatus": "已充满",
+  "unknownStatus": "未知",
+  "adbPathFound": "ADB 路径",
+  "adbNotFound": "未找到有效的 ADB，请手动设置",
+
+  "packageName": "包名",
+  "versionName": "版本号",
+  "versionCode": "版本码",
+  "uid": "UID",
+  "isSystemApp": "是否系统应用",
+  "targetSdk": "targetSdk",
+  "minSdk": "minSdkVersion",
+  "firstInstallTime": "首次安装时间",
+  "lastUpdateTime": "更新时间",
+  "supportedAbi": "支持架构",
+
+  "adbPathLabel": "ADB 路径",
+  "selectAdbIconDesc": "选择 ADB",
+  "adbPathSuccessMessage": "ADB 路径设置成功：\n{path}",
+  "@adbPathSuccessMessage": {
+    "placeholders": { "path": { "type": "String" } }
+  },
+
+  "fileBrowser": "文件",
+  "fileBrowserTitle": "文件浏览",
+  "noDeviceConnected": "请先连接设备",
+  "parentDirectory": "上级目录",
+  "currentPath": "当前路径",
+  "fileName": "名称",
+  "fileSize": "大小",
+  "fileDate": "日期",
+  "filePermissions": "权限",
+  "downloadFile": "下载文件",
+  "uploadFile": "上传文件",
+  "deleteFile": "删除",
+  "createFolder": "新建文件夹",
+  "refreshFiles": "刷新",
+  "folderName": "文件夹名称",
+  "folderNameHint": "请输入文件夹名称",
+  "createFolderSuccess": "创建成功",
+  "createFolderFailed": "创建失败",
+  "deleteConfirm": "确定删除 {name} 吗？",
+  "@deleteConfirm": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "deleteSuccess": "删除成功",
+  "deleteFailed": "删除失败",
+  "downloadSuccess": "下载成功：{path}",
+  "@downloadSuccess": {
+    "placeholders": { "path": { "type": "String" } }
+  },
+  "downloadFailed": "下载失败",
+  "uploadSuccess": "上传成功",
+  "uploadFailed": "上传失败",
+  "searchHint": "搜索当前目录...",
+  "searchResultCount": "找到 {count} 项",
+  "@searchResultCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "emptyDirectory": "空目录",
+  "loadFailed": "加载失败",
+
+  "screenMirror": "投屏",
+  "startMirror": "开始投屏",
+  "stopMirror": "停止投屏",
+  "captureOnce": "截屏",
+  "refreshRate": "刷新率",
+  "mirrorPlaceholder": "点击开始投屏以预览手机画面",
+  "screencapMode": "截图模式",
+  "scrcpyMode": "scrcpy模式",
+  "scrcpyRunning": "scrcpy 投屏中...",
+  "scrcpyRunningHint": "请在 scrcpy 窗口中操作手机",
+  "scrcpyAvailableHint": "检测到 scrcpy，可切换高帧率模式",
+  "volumeUp": "音量+",
+  "volumeDown": "音量-",
+  "power": "电源键",
+  "backButton": "返回",
+  "homeButton": "主页",
+  "recentsButton": "最近任务",
+  "popoutWindow": "弹出窗口",
+  "backToEmbed": "收回到主界面",
+  "screenScale": "缩放",
+  "mirrorPoppedOut": "投屏已弹出到独立窗口",
+  "mirrorPoppedOutHint": "关闭独立窗口后可点击收回"
+}

@@ -1,0 +1,223 @@
+import 'dart:io';
+
+import 'adb_path_manager.dart';
+import 'adb_result.dart';
+
+class AdbTool {
+  static String? selectedDeviceId;
+
+  // ---------- core execution ----------
+
+  static Future<AdbResult> _executeCommand(List<String> args) async {
+    try {
+      var adbPath = AdbPathManager.currentAdbPath;
+      if (adbPath == null) {
+        try {
+          adbPath = await AdbPathManager.getAdbPath();
+        } catch (_) {
+          adbPath = await AdbPathManager.findFromSystem();
+        }
+      }
+      if (adbPath == null) return AdbResult.fail('ADB path not found');
+
+      final result = await Process.run(adbPath, args);
+      final output = result.stdout.toString().trim();
+      if (result.exitCode == 0) {
+        return AdbResult.ok(output);
+      }
+      return AdbResult(
+        success: false,
+        output: output,
+        errorMessage: 'Exit code: ${result.exitCode}',
+      );
+    } catch (e) {
+      return AdbResult.fail('Execution failed: $e');
+    }
+  }
+
+  static List<String> _deviceArgs([String? deviceId]) {
+    final id = deviceId ?? selectedDeviceId;
+    return (id != null && id.isNotEmpty) ? ['-s', id] : [];
+  }
+
+  // ---------- shell ----------
+
+  static Future<AdbResult> execShell(String command, [String? deviceId]) {
+    return _executeCommand([
+      ..._deviceArgs(deviceId),
+      'shell',
+      command,
+    ]);
+  }
+
+  static Future<String> exec(String command, [String? deviceId]) async {
+    final r = await execShell(command, deviceId);
+    return r.output;
+  }
+
+  // ---------- device ----------
+
+  static Future<List<String>> getConnectedDevices() async {
+    final result = await _executeCommand(['devices']);
+    if (!result.success) return [];
+    return result.output
+        .split('\n')
+        .skip(1)
+        .map((l) => l.trim().split(RegExp(r'\s+')))
+        .where((p) => p.length >= 2 && p[1] == 'device')
+        .map((p) => p[0])
+        .toList();
+  }
+
+  static Future<AdbResult> disconnectDevice(String deviceId) {
+    return _executeCommand(['disconnect', deviceId]);
+  }
+
+  // ---------- screenshot ----------
+
+  static Future<bool> takeScreenshot(String savePath, [String? deviceId]) async {
+    final id = deviceId ?? selectedDeviceId;
+    if (id == null || id.isEmpty) return false;
+    try {
+      final remote = '/sdcard/screen_${DateTime.now().millisecondsSinceEpoch}.png';
+      final args = _deviceArgs(id);
+      await _executeCommand([...args, 'shell', 'screencap', '-p', remote]);
+      final pull = await _executeCommand([...args, 'pull', remote, savePath]);
+      await _executeCommand([...args, 'shell', 'rm', remote]);
+      return pull.success;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  // ---------- install / uninstall ----------
+
+  static Future<bool> installApk(String apkPath, [String? deviceId]) async {
+    final id = deviceId ?? selectedDeviceId;
+    if (id == null || id.isEmpty) return false;
+    final r = await _executeCommand([..._deviceArgs(id), 'install', '-r', apkPath]);
+    return r.output.contains('Success');
+  }
+
+  static Future<bool> uninstallApp(String packageName, [String? deviceId]) async {
+    final id = deviceId ?? selectedDeviceId;
+    if (id == null || id.isEmpty) return false;
+    final r = await _executeCommand([..._deviceArgs(id), 'uninstall', packageName]);
+    return r.output.contains('Success');
+  }
+
+  // ---------- input ----------
+
+  static Future<bool> inputText(String text, [String? deviceId]) async {
+    final id = deviceId ?? selectedDeviceId;
+    if (id == null || id.isEmpty) return false;
+    final processed = text.replaceAll(' ', '%s');
+    final r = await _executeCommand([
+      ..._deviceArgs(id),
+      'shell',
+      'input',
+      'text',
+      processed,
+    ]);
+    return r.success;
+  }
+
+  // ---------- activity ----------
+
+  static Future<String?> getCurrentActivity([String? deviceId]) async {
+    final id = deviceId ?? selectedDeviceId;
+    if (id == null || id.isEmpty) return null;
+    final r = await execShell('dumpsys activity activities', id);
+    final match = RegExp(r'ResumedActivity:.* ([\w\.]+\/[\w\.\$]+)').firstMatch(r.output);
+    return match?.group(1);
+  }
+
+  // ---------- pull file ----------
+
+  static Future<bool> pullFile(String devicePath, String localPath, [String? deviceId]) async {
+    final id = deviceId ?? selectedDeviceId;
+    if (id == null || id.isEmpty) return false;
+    final r = await _executeCommand([..._deviceArgs(id), 'pull', devicePath, localPath]);
+    return r.success;
+  }
+
+  // ---------- file browser ----------
+
+  static Future<AdbResult> listFiles(String path, [String? deviceId]) {
+    return execShell('ls -la "$path"', deviceId);
+  }
+
+  static Future<AdbResult> pushFile(String localPath, String remotePath,
+      [String? deviceId]) {
+    final id = deviceId ?? selectedDeviceId;
+    return _executeCommand([..._deviceArgs(id), 'push', localPath, remotePath]);
+  }
+
+  static Future<AdbResult> deleteFile(String remotePath, [String? deviceId]) {
+    return execShell('rm -rf "$remotePath"', deviceId);
+  }
+
+  static Future<AdbResult> createDirectory(String remotePath,
+      [String? deviceId]) {
+    return execShell('mkdir -p "$remotePath"', deviceId);
+  }
+
+  // ---------- screen mirror ----------
+
+  static Future<List<int>?> screencapBytes([String? deviceId]) async {
+    try {
+      final adbPath =
+          AdbPathManager.currentAdbPath ?? await AdbPathManager.getAdbPath();
+      if (adbPath == null) return null;
+
+      final id = deviceId ?? selectedDeviceId;
+      final args = [
+        if (id != null && id.isNotEmpty) ...['-s', id],
+        'exec-out',
+        'screencap',
+        '-p',
+      ];
+      final result = await Process.run(adbPath, args,
+          stdoutEncoding: null, stderrEncoding: null);
+      if (result.exitCode != 0) return null;
+      final bytes = result.stdout as List<int>;
+      if (bytes.length < 100) return null; // too small, likely error
+      return bytes;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<(int, int)?> getScreenResolution([String? deviceId]) async {
+    final r = await execShell('wm size', deviceId);
+    // Output: "Physical size: 1080x2400"
+    final match = RegExp(r'(\d+)x(\d+)').firstMatch(r.output);
+    if (match == null) return null;
+    return (int.parse(match.group(1)!), int.parse(match.group(2)!));
+  }
+
+  static Future<bool> inputTap(int x, int y, [String? deviceId]) async {
+    final r = await execShell('input tap $x $y', deviceId);
+    return r.success;
+  }
+
+  static Future<bool> inputSwipe(
+      int x1, int y1, int x2, int y2, int durationMs,
+      [String? deviceId]) async {
+    final r = await execShell(
+        'input swipe $x1 $y1 $x2 $y2 $durationMs', deviceId);
+    return r.success;
+  }
+
+  static Future<bool> inputKeyEvent(int keyCode, [String? deviceId]) async {
+    final r = await execShell('input keyevent $keyCode', deviceId);
+    return r.success;
+  }
+
+  // ---------- raw adb command ----------
+
+  static Future<String> executeRaw(List<String> args) async {
+    final r = await _executeCommand(args);
+    return r.output;
+  }
+}
