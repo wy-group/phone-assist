@@ -52,6 +52,7 @@ class ScreenMirrorState {
 
 class ScreenMirrorNotifier extends StateNotifier<ScreenMirrorState> {
   bool _looping = false;
+  bool _disposed = false;
   Process? _scrcpyProcess;
   // FPS calculation
   final _frameTimes = <int>[];
@@ -63,7 +64,7 @@ class ScreenMirrorNotifier extends StateNotifier<ScreenMirrorState> {
   Future<void> _detectScrcpy() async {
     try {
       final result = await Process.run('which', ['scrcpy']);
-      if (mounted) {
+      if (!_disposed) {
         state = state.copyWith(scrcpyAvailable: result.exitCode == 0);
       }
     } catch (_) {}
@@ -98,11 +99,11 @@ class ScreenMirrorNotifier extends StateNotifier<ScreenMirrorState> {
   }
 
   Future<void> _captureLoop() async {
-    while (_looping && mounted) {
+    while (_looping && !_disposed) {
       final sw = Stopwatch()..start();
       try {
         final bytes = await AdbTool.screencapBytes();
-        if (bytes != null && mounted && _looping) {
+        if (bytes != null && !_disposed && _looping) {
           sw.stop();
           _updateFps(sw.elapsedMilliseconds);
           state = state.copyWith(
@@ -112,7 +113,7 @@ class ScreenMirrorNotifier extends StateNotifier<ScreenMirrorState> {
           );
         }
       } catch (e) {
-        if (mounted) {
+        if (!_disposed) {
           state = state.copyWith(error: () => e.toString());
         }
       }
@@ -150,7 +151,7 @@ class ScreenMirrorNotifier extends StateNotifier<ScreenMirrorState> {
       _scrcpyProcess = await Process.start('scrcpy', args);
       state = state.copyWith(isRunning: true, error: () => null);
       _scrcpyProcess!.exitCode.then((_) {
-        if (mounted) {
+        if (!_disposed) {
           _scrcpyProcess = null;
           state = state.copyWith(isRunning: false);
         }
@@ -166,14 +167,14 @@ class ScreenMirrorNotifier extends StateNotifier<ScreenMirrorState> {
   Future<void> captureOnce() async {
     try {
       final bytes = await AdbTool.screencapBytes();
-      if (bytes != null && mounted) {
+      if (bytes != null && !_disposed) {
         state = state.copyWith(
           imageBytes: () => Uint8List.fromList(bytes),
           error: () => null,
         );
       }
     } catch (e) {
-      if (mounted) {
+      if (!_disposed) {
         state = state.copyWith(error: () => e.toString());
       }
     }
@@ -184,7 +185,7 @@ class ScreenMirrorNotifier extends StateNotifier<ScreenMirrorState> {
     final y = (relY * state.screenHeight).round();
     await AdbTool.inputTap(x, y);
     if (!_looping) {
-      Future.delayed(const Duration(milliseconds: 300), captureOnce);
+      await Future.delayed(const Duration(milliseconds: 300), captureOnce);
     }
   }
 
@@ -198,7 +199,7 @@ class ScreenMirrorNotifier extends StateNotifier<ScreenMirrorState> {
     final duration = (distance * 0.5).clamp(100, 1000).round();
     await AdbTool.inputSwipe(x1, y1, x2, y2, duration);
     if (!_looping) {
-      Future.delayed(const Duration(milliseconds: 300), captureOnce);
+      await Future.delayed(const Duration(milliseconds: 300), captureOnce);
     }
   }
 
@@ -211,6 +212,7 @@ class ScreenMirrorNotifier extends StateNotifier<ScreenMirrorState> {
 
   @override
   void dispose() {
+    _disposed = true;
     stop();
     super.dispose();
   }

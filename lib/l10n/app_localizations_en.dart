@@ -647,4 +647,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutApp => 'About';
+
+  @override
+  String get quickAccess => 'Quick Access';
 }

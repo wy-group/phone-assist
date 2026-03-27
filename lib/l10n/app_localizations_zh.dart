@@ -643,4 +643,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aboutApp => '关于应用';
+
+  @override
+  String get quickAccess => '快速访问';
 }

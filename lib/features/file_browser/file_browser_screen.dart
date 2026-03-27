@@ -67,7 +67,7 @@ class _FileBrowserScreenState extends ConsumerState<FileBrowserScreen> {
     return Row(
       children: [
         // Left: quick nav
-        _QuickNav(notifier: notifier, currentPath: state.currentPath),
+        _QuickNav(notifier: notifier, currentPath: state.currentPath, l10n: l10n),
         const VerticalDivider(width: 1),
         // Right: file list
         Expanded(
@@ -126,7 +126,7 @@ class _FileBrowserScreenState extends ConsumerState<FileBrowserScreen> {
   }
 }
 
-class _SearchBar extends StatelessWidget {
+class _SearchBar extends StatefulWidget {
   final String query;
   final ValueChanged<String> onChanged;
   final int? resultCount;
@@ -140,6 +140,35 @@ class _SearchBar extends StatelessWidget {
   });
 
   @override
+  State<_SearchBar> createState() => _SearchBarState();
+}
+
+class _SearchBarState extends State<_SearchBar> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.query);
+  }
+
+  @override
+  void didUpdateWidget(covariant _SearchBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.query != oldWidget.query && widget.query != _controller.text) {
+      _controller.text = widget.query;
+      _controller.selection =
+          TextSelection.collapsed(offset: widget.query.length);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -149,19 +178,17 @@ class _SearchBar extends StatelessWidget {
             child: SizedBox(
               height: 34,
               child: TextField(
-                controller: TextEditingController(text: query)
-                  ..selection =
-                      TextSelection.collapsed(offset: query.length),
-                onChanged: onChanged,
+                controller: _controller,
+                onChanged: widget.onChanged,
                 style: const TextStyle(fontSize: 13),
                 decoration: InputDecoration(
-                  hintText: l10n.searchHint,
+                  hintText: widget.l10n.searchHint,
                   hintStyle: const TextStyle(fontSize: 13),
                   prefixIcon: const Icon(Icons.search, size: 18),
-                  suffixIcon: query.isNotEmpty
+                  suffixIcon: widget.query.isNotEmpty
                       ? IconButton(
                           icon: const Icon(Icons.clear, size: 16),
-                          onPressed: () => onChanged(''),
+                          onPressed: () => widget.onChanged(''),
                           padding: EdgeInsets.zero,
                         )
                       : null,
@@ -179,10 +206,10 @@ class _SearchBar extends StatelessWidget {
               ),
             ),
           ),
-          if (resultCount != null) ...[
+          if (widget.resultCount != null) ...[
             const SizedBox(width: 8),
             Text(
-              l10n.searchResultCount(resultCount!),
+              widget.l10n.searchResultCount(widget.resultCount!),
               style: TextStyle(fontSize: 12, color: Colors.grey[600]),
             ),
           ],
@@ -195,8 +222,9 @@ class _SearchBar extends StatelessWidget {
 class _QuickNav extends StatelessWidget {
   final FileBrowserNotifier notifier;
   final String currentPath;
+  final AppLocalizations l10n;
 
-  const _QuickNav({required this.notifier, required this.currentPath});
+  const _QuickNav({required this.notifier, required this.currentPath, required this.l10n});
 
   static const _shortcuts = [
     _NavItem('Internal Storage', '/sdcard', Icons.phone_android),
@@ -222,7 +250,7 @@ class _QuickNav extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
             child: Text(
-              'Quick Access',
+              l10n.quickAccess,
               style: Theme.of(context)
                   .textTheme
                   .labelLarge
@@ -371,7 +399,7 @@ class _Toolbar extends StatelessWidget {
           ),
         ],
       ),
-    );
+    ).then((_) => controller.dispose());
   }
 
   void _doCreateFolder(BuildContext context, String name) async {

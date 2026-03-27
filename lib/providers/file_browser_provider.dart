@@ -151,9 +151,9 @@ class FileBrowserNotifier extends StateNotifier<FileBrowserState> {
 
   Future<void> navigateUp() async {
     if (state.currentPath == '/') return;
-    final parent = state.currentPath.substring(
-        0, state.currentPath.lastIndexOf('/'));
-    await loadDirectory(parent.isEmpty ? '/' : parent);
+    final lastSlash = state.currentPath.lastIndexOf('/');
+    final parent = lastSlash <= 0 ? '/' : state.currentPath.substring(0, lastSlash);
+    await loadDirectory(parent);
   }
 
   Future<void> enterDirectory(DeviceFile file) async {

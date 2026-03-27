@@ -157,7 +157,17 @@ class AppNotifier extends StateNotifier<AppState> {
               'monkey -p $pkg -c android.intent.category.LAUNCHER 1');
           showTip('Permissions reset and restarted: $pkg');
         case AdbFunctionType.grantAllPermissions:
-          showTip('Grant all permissions: $pkg');
+          final dump = await AdbTool.exec('dumpsys package $pkg');
+          final permissions = RegExp(r'android\.permission\.\w+')
+              .allMatches(dump)
+              .map((m) => m.group(0)!)
+              .toSet();
+          var granted = 0;
+          for (final perm in permissions) {
+            final r = await AdbTool.exec('pm grant $pkg $perm');
+            if (!r.toLowerCase().contains('exception')) granted++;
+          }
+          showTip('Grant completed: $pkg\n($granted/${permissions.length})');
         case AdbFunctionType.getPath:
           final result = await AdbTool.exec('pm path $pkg');
           showTip(result.isNotEmpty ? result : 'Failed to get path');

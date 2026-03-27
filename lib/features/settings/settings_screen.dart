@@ -20,12 +20,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   String _adbPath = '';
   String _currentVersion = '';
   bool _isChecking = false;
+  late final TextEditingController _adbPathController;
 
   @override
   void initState() {
     super.initState();
     _adbPath = AdbPathManager.currentAdbPath ?? '';
+    _adbPathController = TextEditingController();
     _loadVersion();
+  }
+
+  @override
+  void dispose() {
+    _adbPathController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadVersion() async {
@@ -40,6 +48,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final l10n = AppLocalizations.of(context)!;
     final settings = ref.watch(settingsProvider);
     final settingsNotifier = ref.read(settingsProvider.notifier);
+
+    _adbPathController.text = _adbPath.isEmpty ? l10n.notSet : _adbPath;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
@@ -61,8 +71,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       style: const TextStyle(color: Colors.grey)),
                   const SizedBox(height: 8),
                   TextField(
-                    controller: TextEditingController(
-                        text: _adbPath.isEmpty ? l10n.notSet : _adbPath),
+                    controller: _adbPathController,
                     readOnly: true,
                     decoration: InputDecoration(
                       labelText: l10n.adbPathLabel,

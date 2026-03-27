@@ -204,6 +204,9 @@ class CommonScreen extends ConsumerWidget {
           ),
         ],
       ),
-    ).then((_) => notifier.setShowInputDialog(false));
+    ).then((_) {
+      notifier.setShowInputDialog(false);
+      controller.dispose();
+    });
   }
 }

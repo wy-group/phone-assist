@@ -1253,6 +1253,8 @@ abstract class AppLocalizations {
   String get releaseNotes;
 
   String get aboutApp;
+
+  String get quickAccess;
 }
 
 class _AppLocalizationsDelegate
