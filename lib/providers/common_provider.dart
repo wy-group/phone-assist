@@ -102,7 +102,7 @@ class CommonNotifier extends StateNotifier<CommonState> {
       type: FileType.custom,
       allowedExtensions: ['apk'],
     );
-    if (result == null || result.files.single.path == null) {
+    if (result == null || result.files.isEmpty || result.files.single.path == null) {
       showTip('No APK file selected');
       return;
     }

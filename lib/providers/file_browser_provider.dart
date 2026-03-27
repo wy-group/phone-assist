@@ -176,7 +176,7 @@ class FileBrowserNotifier extends StateNotifier<FileBrowserState> {
 
   Future<bool> uploadFile(String remotePath) async {
     final result = await FilePicker.platform.pickFiles();
-    if (result == null || result.files.single.path == null) return false;
+    if (result == null || result.files.isEmpty || result.files.single.path == null) return false;
 
     final localPath = result.files.single.path!;
     final fileName = result.files.single.name;

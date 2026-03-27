@@ -49,7 +49,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final settings = ref.watch(settingsProvider);
     final settingsNotifier = ref.read(settingsProvider.notifier);
 
-    _adbPathController.text = _adbPath.isEmpty ? l10n.notSet : _adbPath;
+    final adbDisplayText = _adbPath.isEmpty ? l10n.notSet : _adbPath;
+    if (_adbPathController.text != adbDisplayText) {
+      _adbPathController.text = adbDisplayText;
+    }
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
@@ -174,7 +177,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   Future<void> _selectAdbPath(AppLocalizations l10n) async {
     final result = await FilePicker.platform.pickFiles();
-    if (result == null || result.files.single.path == null) return;
+    if (result == null || result.files.isEmpty || result.files.single.path == null) return;
 
     final path = result.files.single.path!;
     final success = await AdbPathManager.setAdbPath(path);
