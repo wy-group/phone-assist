@@ -398,6 +398,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dischargingStatus => '放电中';
 
   @override
+  String get notChargingStatus => '未充电';
+
+  @override
   String get fullStatus => '已充满';
 
   @override
@@ -608,4 +611,51 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mirrorPoppedOutHint => '关闭独立窗口后可点击收回';
+
+  @override
+  String get checkUpdate => '检查更新';
+
+  @override
+  String get checking => '检查中...';
+
+  @override
+  String get currentVersion => '当前版本';
+
+  @override
+  String get latestVersion => '最新版本';
+
+  @override
+  String get newVersionAvailable => '发现新版本';
+
+  @override
+  String newVersionMessage(String version) {
+    return '发现新版本 v$version，是否前往下载？';
+  }
+
+  @override
+  String get alreadyLatest => '已是最新版本';
+
+  @override
+  String get checkUpdateFailed => '检查更新失败，请检查网络连接';
+
+  @override
+  String get goToDownload => '前往下载';
+
+  @override
+  String get releaseNotes => '更新内容';
+
+  @override
+  String get aboutApp => '关于应用';
+
+  @override
+  String get quickAccess => '快速访问';
+
+  @override
+  String get navInternalStorage => '内部存储';
+
+  @override
+  String get navSystem => '系统';
+
+  @override
+  String get navRoot => '根目录 /';
 }

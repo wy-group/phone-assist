@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'adb_path_manager.dart';
@@ -7,6 +8,8 @@ class AdbTool {
   static String? selectedDeviceId;
 
   // ---------- core execution ----------
+
+  static const _commandTimeout = Duration(seconds: 30);
 
   static Future<AdbResult> _executeCommand(List<String> args) async {
     try {
@@ -20,16 +23,20 @@ class AdbTool {
       }
       if (adbPath == null) return AdbResult.fail('ADB path not found');
 
-      final result = await Process.run(adbPath, args);
-      final output = result.stdout.toString().trim();
+      final result = await Process.run(adbPath, args).timeout(_commandTimeout);
+      final stdout = result.stdout.toString().trim();
+      final stderr = result.stderr.toString().trim();
+      final output = stderr.isEmpty ? stdout : '$stdout\n$stderr'.trim();
       if (result.exitCode == 0) {
         return AdbResult.ok(output);
       }
       return AdbResult(
         success: false,
         output: output,
-        errorMessage: 'Exit code: ${result.exitCode}',
+        errorMessage: stderr.isNotEmpty ? stderr : 'Exit code: ${result.exitCode}',
       );
+    } on TimeoutException {
+      return AdbResult.fail('Command timed out');
     } catch (e) {
       return AdbResult.fail('Execution failed: $e');
     }
@@ -104,6 +111,22 @@ class AdbTool {
     if (id == null || id.isEmpty) return false;
     final r = await _executeCommand([..._deviceArgs(id), 'uninstall', packageName]);
     return r.output.contains('Success');
+  }
+
+  // ---------- launch app ----------
+
+  static Future<bool> launchApp(String packageName, [String? deviceId]) async {
+    final r = await execShell(
+      'am start -n \$(cmd package resolve-activity --brief $packageName | tail -n 1)',
+      deviceId,
+    );
+    if (r.success && !r.output.contains('Error')) return true;
+    // Fallback: use monkey as last resort
+    final r2 = await execShell(
+      'monkey -p $packageName -c android.intent.category.LAUNCHER 1',
+      deviceId,
+    );
+    return r2.success;
   }
 
   // ---------- input ----------

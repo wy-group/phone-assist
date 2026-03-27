@@ -828,6 +828,8 @@ abstract class AppLocalizations {
   ///
   /// In zh, this message translates to:
   /// **'已充满'**
+  String get notChargingStatus;
+
   String get fullStatus;
 
   /// No description provided for @unknownStatus.
@@ -1231,6 +1233,36 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'关闭独立窗口后可点击收回'**
   String get mirrorPoppedOutHint;
+
+  String get checkUpdate;
+
+  String get checking;
+
+  String get currentVersion;
+
+  String get latestVersion;
+
+  String get newVersionAvailable;
+
+  String newVersionMessage(String version);
+
+  String get alreadyLatest;
+
+  String get checkUpdateFailed;
+
+  String get goToDownload;
+
+  String get releaseNotes;
+
+  String get aboutApp;
+
+  String get quickAccess;
+
+  String get navInternalStorage;
+
+  String get navSystem;
+
+  String get navRoot;
 }
 
 class _AppLocalizationsDelegate
