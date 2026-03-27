@@ -17,6 +17,9 @@ dependencies:
   shared_preferences: ^2.3.4
   intl: any
   desktop_multi_window: ^0.2.0
+  http: ^1.2.0
+  url_launcher: ^6.2.0
+  package_info_plus: ^8.0.0
 
 dev_dependencies:
   flutter_test:

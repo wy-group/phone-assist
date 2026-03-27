@@ -612,4 +612,39 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get mirrorPoppedOutHint =>
       'Close the window and click recall to return';
+
+  @override
+  String get checkUpdate => 'Check for Updates';
+
+  @override
+  String get checking => 'Checking...';
+
+  @override
+  String get currentVersion => 'Current Version';
+
+  @override
+  String get latestVersion => 'Latest Version';
+
+  @override
+  String get newVersionAvailable => 'New Version Available';
+
+  @override
+  String newVersionMessage(String version) {
+    return 'New version v$version is available. Go to download?';
+  }
+
+  @override
+  String get alreadyLatest => 'You are using the latest version';
+
+  @override
+  String get checkUpdateFailed => 'Failed to check for updates. Please check your network.';
+
+  @override
+  String get goToDownload => 'Download';
+
+  @override
+  String get releaseNotes => 'Release Notes';
+
+  @override
+  String get aboutApp => 'About';
 }
