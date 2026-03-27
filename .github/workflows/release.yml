@@ -22,7 +22,7 @@ jobs:
         run: |
           cd build/macos/Build/Products/Release
           mkdir -p dmg_contents
-          cp -R phone_assist.app dmg_contents/
+          cp -R "Phone Assist.app" dmg_contents/
           ln -s /Applications dmg_contents/Applications
           hdiutil create -volname "Phone Assist" -srcfolder dmg_contents -ov -format UDZO phone_assist-macos.dmg
       - uses: actions/upload-artifact@v4
