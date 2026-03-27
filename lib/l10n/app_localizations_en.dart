@@ -353,6 +353,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noAppsFound => 'No apps found';
 
   @override
+  String get searchApp => 'Search apps...';
+
+  @override
   String get inputSuccess => 'Input successful';
 
   @override
@@ -399,9 +402,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dischargingStatus => 'Discharging';
-
-  @override
-  String get notChargingStatus => 'Not Charging';
 
   @override
   String get fullStatus => 'Full';
@@ -617,44 +617,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Close the window and click recall to return';
 
   @override
-  String get checkUpdate => 'Check for Updates';
-
-  @override
-  String get checking => 'Checking...';
-
-  @override
-  String get currentVersion => 'Current Version';
-
-  @override
-  String get latestVersion => 'Latest Version';
-
-  @override
-  String get newVersionAvailable => 'New Version Available';
-
-  @override
-  String newVersionMessage(String version) {
-    return 'New version v$version is available. Go to download?';
-  }
-
-  @override
-  String get alreadyLatest => 'You are using the latest version';
-
-  @override
-  String get checkUpdateFailed => 'Failed to check for updates. Please check your network.';
-
-  @override
-  String get goToDownload => 'Download';
-
-  @override
-  String get releaseNotes => 'Release Notes';
-
-  @override
-  String get aboutApp => 'About';
-
-  @override
-  String get quickAccess => 'Quick Access';
-
-  @override
   String get navInternalStorage => 'Internal Storage';
 
   @override
@@ -662,4 +624,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navRoot => 'Root /';
+
+  @override
+  String get quickAccess => 'Quick Access';
+
+  @override
+  String get notChargingStatus => 'Not Charging';
+
+  @override
+  String get aboutApp => 'About';
+
+  @override
+  String get currentVersion => 'Current Version';
+
+  @override
+  String get checking => 'Checking...';
+
+  @override
+  String get checkUpdate => 'Check Update';
+
+  @override
+  String get alreadyLatest => 'Already up to date';
+
+  @override
+  String get newVersionAvailable => 'New Version Available';
+
+  @override
+  String newVersionMessage(String version) {
+    return 'Version $version is available. Go to download?';
+  }
+
+  @override
+  String get releaseNotes => 'Release Notes';
+
+  @override
+  String get goToDownload => 'Download';
 }

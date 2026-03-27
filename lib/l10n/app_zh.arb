@@ -155,6 +155,7 @@
   "no": "否",
   "loading": "加载中...",
   "noAppsFound": "未找到应用",
+  "searchApp": "搜索应用...",
   "inputSuccess": "输入成功",
   "inputFailed": "输入失败",
 
@@ -255,5 +256,24 @@
   "backToEmbed": "收回到主界面",
   "screenScale": "缩放",
   "mirrorPoppedOut": "投屏已弹出到独立窗口",
-  "mirrorPoppedOutHint": "关闭独立窗口后可点击收回"
+  "mirrorPoppedOutHint": "关闭独立窗口后可点击收回",
+
+  "navInternalStorage": "内部存储",
+  "navSystem": "系统",
+  "navRoot": "根目录 /",
+  "quickAccess": "快捷访问",
+  "notChargingStatus": "未充电",
+  "aboutApp": "关于应用",
+  "currentVersion": "当前版本",
+  "checking": "检查中...",
+  "checkUpdate": "检查更新",
+  "alreadyLatest": "已是最新版本",
+
+  "newVersionAvailable": "发现新版本",
+  "newVersionMessage": "新版本 {version} 已发布，是否前往下载？",
+  "@newVersionMessage": {
+    "placeholders": { "version": { "type": "String" } }
+  },
+  "releaseNotes": "更新日志",
+  "goToDownload": "前往下载"
 }

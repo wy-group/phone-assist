@@ -71,7 +71,7 @@ class _AppShellState extends ConsumerState<_AppShell> {
                 child: Image.asset('assets/icons/ic_logo.png',
                     width: 36, height: 36),
               ),
-              const Text('QADB', style: TextStyle(fontSize: 13)),
+              const SizedBox(height: 4),
               Expanded(
                 child: NavigationRail(
                   selectedIndex: _selectedIndex,

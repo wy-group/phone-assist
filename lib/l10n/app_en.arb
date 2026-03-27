@@ -119,6 +119,7 @@
   "no": "No",
   "loading": "Loading...",
   "noAppsFound": "No apps found",
+  "searchApp": "Search apps...",
   "inputSuccess": "Input successful",
   "inputFailed": "Input failed",
 
@@ -210,5 +211,24 @@
   "backToEmbed": "Back to main window",
   "screenScale": "Scale",
   "mirrorPoppedOut": "Mirror is running in a separate window",
-  "mirrorPoppedOutHint": "Close the window and click recall to return"
+  "mirrorPoppedOutHint": "Close the window and click recall to return",
+
+  "navInternalStorage": "Internal Storage",
+  "navSystem": "System",
+  "navRoot": "Root /",
+  "quickAccess": "Quick Access",
+  "notChargingStatus": "Not Charging",
+  "aboutApp": "About",
+  "currentVersion": "Current Version",
+  "checking": "Checking...",
+  "checkUpdate": "Check Update",
+  "alreadyLatest": "Already up to date",
+
+  "newVersionAvailable": "New Version Available",
+  "newVersionMessage": "Version {version} is available. Go to download?",
+  "@newVersionMessage": {
+    "placeholders": { "version": { "type": "String" } }
+  },
+  "releaseNotes": "Release Notes",
+  "goToDownload": "Download"
 }

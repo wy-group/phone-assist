@@ -4,6 +4,7 @@ import 'package:phone_assist/l10n/app_localizations.dart';
 import '../../models/adb_function.dart';
 import '../../models/app_info.dart';
 import '../../providers/app_provider.dart';
+import '../../providers/devices_provider.dart';
 import '../../widgets/grid_item_card.dart';
 import '../../widgets/section_title.dart';
 import '../../widgets/tip_dialog.dart';
@@ -26,17 +27,37 @@ class AppScreen extends ConsumerStatefulWidget {
 }
 
 class _AppScreenState extends ConsumerState<AppScreen> {
-  @override
-  void initState() {
-    super.initState();
-    Future.microtask(() => ref.read(appProvider.notifier).getAppList());
-  }
+  bool _loaded = false;
 
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(appProvider);
     final notifier = ref.read(appProvider.notifier);
     final l10n = AppLocalizations.of(context)!;
+    final selectedDevice = ref.watch(devicesProvider).selectedDevice;
+
+    if (selectedDevice == null) {
+      _loaded = false;
+      return Center(
+        child: Text(l10n.noDeviceConnected,
+            style: Theme.of(context)
+                .textTheme
+                .headlineSmall
+                ?.copyWith(color: Colors.grey)),
+      );
+    }
+
+    if (!_loaded) {
+      _loaded = true;
+      Future.microtask(() => notifier.getAppList());
+    }
+
+    ref.listen(devicesProvider.select((s) => s.selectedDevice), (prev, next) {
+      if (next != null && prev != next) {
+        _loaded = true;
+        notifier.getAppList();
+      }
+    });
 
     final items = [
       AdbFunction(
@@ -124,7 +145,7 @@ class _AppScreenState extends ConsumerState<AppScreen> {
   }
 }
 
-class _AppListSection extends StatelessWidget {
+class _AppListSection extends StatefulWidget {
   final List<AppInfo> appList;
   final AppInfo? selectedApp;
   final ValueChanged<AppInfo> onAppSelected;
@@ -136,43 +157,118 @@ class _AppListSection extends StatelessWidget {
   });
 
   @override
+  State<_AppListSection> createState() => _AppListSectionState();
+}
+
+class _AppListSectionState extends State<_AppListSection> {
+  String _query = '';
+
+  @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final filtered = _query.isEmpty
+        ? widget.appList
+        : widget.appList
+            .where((a) =>
+                a.appName.toLowerCase().contains(_query.toLowerCase()) ||
+                a.packageName.toLowerCase().contains(_query.toLowerCase()))
+            .toList();
+
     return Container(
       margin: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
       ),
-      child: appList.isEmpty
-          ? const Center(child: CircularProgressIndicator())
-          : Scrollbar(
-              child: ListView.builder(
-                itemCount: appList.length,
-                itemBuilder: (context, index) {
-                  final app = appList[index];
-                  final isSelected = app == selectedApp;
-                  return ListTile(
-                    selected: isSelected,
-                    selectedTileColor:
-                        Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-                    title: Text(app.appName,
-                        maxLines: 1, overflow: TextOverflow.ellipsis),
-                    subtitle: Text(app.packageName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: isSelected
-                              ? Theme.of(context)
-                                  .colorScheme
-                                  .primary
-                                  .withValues(alpha: 0.7)
-                              : Colors.grey,
-                        )),
-                    onTap: () => onAppSelected(app),
-                  );
-                },
+      child: Column(
+        children: [
+          // Search bar
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+            child: SizedBox(
+              height: 36,
+              child: TextField(
+                onChanged: (v) => setState(() => _query = v),
+                style: const TextStyle(fontSize: 13),
+                decoration: InputDecoration(
+                  hintText: l10n.searchApp,
+                  hintStyle: const TextStyle(fontSize: 13),
+                  prefixIcon: const Icon(Icons.search, size: 18),
+                  suffixIcon: _query.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.clear, size: 16),
+                          onPressed: () => setState(() => _query = ''),
+                          padding: EdgeInsets.zero,
+                        )
+                      : null,
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(color: Colors.grey[300]!),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(color: Colors.grey[300]!),
+                  ),
+                ),
               ),
             ),
+          ),
+          if (_query.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(left: 12, top: 4),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  l10n.searchResultCount(filtered.length),
+                  style: TextStyle(fontSize: 11, color: Colors.grey[500]),
+                ),
+              ),
+            ),
+          const SizedBox(height: 4),
+          // App list
+          Expanded(
+            child: widget.appList.isEmpty
+                ? const Center(child: CircularProgressIndicator())
+                : filtered.isEmpty
+                    ? Center(
+                        child: Text(l10n.noAppsFound,
+                            style: const TextStyle(color: Colors.grey)))
+                    : Scrollbar(
+                        child: ListView.builder(
+                          itemCount: filtered.length,
+                          itemBuilder: (context, index) {
+                            final app = filtered[index];
+                            final isSelected = app == widget.selectedApp;
+                            return ListTile(
+                              selected: isSelected,
+                              selectedTileColor: Theme.of(context)
+                                  .colorScheme
+                                  .primary
+                                  .withValues(alpha: 0.1),
+                              title: Text(app.appName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis),
+                              subtitle: Text(app.packageName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: isSelected
+                                        ? Theme.of(context)
+                                            .colorScheme
+                                            .primary
+                                            .withValues(alpha: 0.7)
+                                        : Colors.grey,
+                                  )),
+                              onTap: () => widget.onAppSelected(app),
+                            );
+                          },
+                        ),
+                      ),
+          ),
+        ],
+      ),
     );
   }
 }

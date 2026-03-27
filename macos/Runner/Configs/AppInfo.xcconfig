@@ -5,7 +5,7 @@
 // 'flutter create' template.
 
 // The application's name. By default this is also the title of the Flutter window.
-PRODUCT_NAME = phone_assist
+PRODUCT_NAME = Phone Assist
 
 // The application's bundle identifier
 PRODUCT_BUNDLE_IDENTIFIER = com.ludoven.phoneAssist

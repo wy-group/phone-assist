@@ -45,7 +45,7 @@ class CommonScreen extends ConsumerWidget {
           type: AdbFunctionType.viewCurrentActivity),
       AdbFunction(
           title: l10n.readClipboard,
-          icon: Icons.content_paste,
+          icon: Icons.content_copy,
           type: AdbFunctionType.readClipboard),
     ];
 

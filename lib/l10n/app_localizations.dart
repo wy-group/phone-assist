@@ -728,6 +728,12 @@ abstract class AppLocalizations {
   /// **'未找到应用'**
   String get noAppsFound;
 
+  /// No description provided for @searchApp.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索应用...'**
+  String get searchApp;
+
   /// No description provided for @inputSuccess.
   ///
   /// In zh, this message translates to:
@@ -828,8 +834,6 @@ abstract class AppLocalizations {
   ///
   /// In zh, this message translates to:
   /// **'已充满'**
-  String get notChargingStatus;
-
   String get fullStatus;
 
   /// No description provided for @unknownStatus.
@@ -1234,35 +1238,89 @@ abstract class AppLocalizations {
   /// **'关闭独立窗口后可点击收回'**
   String get mirrorPoppedOutHint;
 
-  String get checkUpdate;
-
-  String get checking;
-
-  String get currentVersion;
-
-  String get latestVersion;
-
-  String get newVersionAvailable;
-
-  String newVersionMessage(String version);
-
-  String get alreadyLatest;
-
-  String get checkUpdateFailed;
-
-  String get goToDownload;
-
-  String get releaseNotes;
-
-  String get aboutApp;
-
-  String get quickAccess;
-
+  /// No description provided for @navInternalStorage.
+  ///
+  /// In zh, this message translates to:
+  /// **'内部存储'**
   String get navInternalStorage;
 
+  /// No description provided for @navSystem.
+  ///
+  /// In zh, this message translates to:
+  /// **'系统'**
   String get navSystem;
 
+  /// No description provided for @navRoot.
+  ///
+  /// In zh, this message translates to:
+  /// **'根目录 /'**
   String get navRoot;
+
+  /// No description provided for @quickAccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'快捷访问'**
+  String get quickAccess;
+
+  /// No description provided for @notChargingStatus.
+  ///
+  /// In zh, this message translates to:
+  /// **'未充电'**
+  String get notChargingStatus;
+
+  /// No description provided for @aboutApp.
+  ///
+  /// In zh, this message translates to:
+  /// **'关于应用'**
+  String get aboutApp;
+
+  /// No description provided for @currentVersion.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前版本'**
+  String get currentVersion;
+
+  /// No description provided for @checking.
+  ///
+  /// In zh, this message translates to:
+  /// **'检查中...'**
+  String get checking;
+
+  /// No description provided for @checkUpdate.
+  ///
+  /// In zh, this message translates to:
+  /// **'检查更新'**
+  String get checkUpdate;
+
+  /// No description provided for @alreadyLatest.
+  ///
+  /// In zh, this message translates to:
+  /// **'已是最新版本'**
+  String get alreadyLatest;
+
+  /// No description provided for @newVersionAvailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'发现新版本'**
+  String get newVersionAvailable;
+
+  /// No description provided for @newVersionMessage.
+  ///
+  /// In zh, this message translates to:
+  /// **'新版本 {version} 已发布，是否前往下载？'**
+  String newVersionMessage(String version);
+
+  /// No description provided for @releaseNotes.
+  ///
+  /// In zh, this message translates to:
+  /// **'更新日志'**
+  String get releaseNotes;
+
+  /// No description provided for @goToDownload.
+  ///
+  /// In zh, this message translates to:
+  /// **'前往下载'**
+  String get goToDownload;
 }
 
 class _AppLocalizationsDelegate
