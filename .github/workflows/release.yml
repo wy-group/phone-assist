@@ -18,14 +18,17 @@ jobs:
           channel: stable
       - run: flutter pub get
       - run: flutter build macos --release
-      - name: Archive macOS app
+      - name: Create DMG
         run: |
           cd build/macos/Build/Products/Release
-          zip -r phone_assist-macos.zip phone_assist.app
+          mkdir -p dmg_contents
+          cp -R phone_assist.app dmg_contents/
+          ln -s /Applications dmg_contents/Applications
+          hdiutil create -volname "Phone Assist" -srcfolder dmg_contents -ov -format UDZO phone_assist-macos.dmg
       - uses: actions/upload-artifact@v4
         with:
           name: macos-build
-          path: build/macos/Build/Products/Release/phone_assist-macos.zip
+          path: build/macos/Build/Products/Release/phone_assist-macos.dmg
 
   build-linux:
     runs-on: ubuntu-latest
@@ -76,6 +79,6 @@ jobs:
         with:
           generate_release_notes: true
           files: |
-            phone_assist-macos.zip
+            phone_assist-macos.dmg
             phone_assist-linux-x64.tar.gz
             phone_assist-windows-x64.zip
