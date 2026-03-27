@@ -54,6 +54,8 @@ class _MirrorWindowContentState extends State<_MirrorWindowContent> {
   int _screenHeight = 2400;
   double _actualFps = 0;
   final _frameTimes = <int>[];
+  Offset? _panStart;
+  Offset? _panEnd;
 
   @override
   void initState() {
@@ -220,9 +222,6 @@ class _MirrorWindowContentState extends State<_MirrorWindowContent> {
       ),
     );
   }
-
-  Offset? _panStart;
-  Offset? _panEnd;
 }
 
 class _NavBtn extends StatelessWidget {

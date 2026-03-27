@@ -650,4 +650,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quickAccess => 'Quick Access';
+
+  @override
+  String get navInternalStorage => 'Internal Storage';
+
+  @override
+  String get navSystem => 'System';
+
+  @override
+  String get navRoot => 'Root /';
 }

@@ -646,4 +646,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get quickAccess => '快速访问';
+
+  @override
+  String get navInternalStorage => '内部存储';
+
+  @override
+  String get navSystem => '系统';
+
+  @override
+  String get navRoot => '根目录 /';
 }

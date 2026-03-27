@@ -226,8 +226,8 @@ class _QuickNav extends StatelessWidget {
 
   const _QuickNav({required this.notifier, required this.currentPath, required this.l10n});
 
-  static const _shortcuts = [
-    _NavItem('Internal Storage', '/sdcard', Icons.phone_android),
+  List<_NavItem> get _shortcuts => [
+    _NavItem(l10n.navInternalStorage, '/sdcard', Icons.phone_android),
     _NavItem('DCIM', '/sdcard/DCIM', Icons.camera_alt),
     _NavItem('Pictures', '/sdcard/Pictures', Icons.photo_library),
     _NavItem('Download', '/sdcard/Download', Icons.download),
@@ -236,8 +236,8 @@ class _QuickNav extends StatelessWidget {
     _NavItem('Movies', '/sdcard/Movies', Icons.movie),
     _NavItem('Android/data', '/sdcard/Android/data', Icons.apps),
     _NavItem('Android/obb', '/sdcard/Android/obb', Icons.archive),
-    _NavItem('System', '/system', Icons.settings),
-    _NavItem('Root /', '/', Icons.folder_special),
+    _NavItem(l10n.navSystem, '/system', Icons.settings),
+    _NavItem(l10n.navRoot, '/', Icons.folder_special),
   ];
 
   @override

@@ -1255,6 +1255,12 @@ abstract class AppLocalizations {
   String get aboutApp;
 
   String get quickAccess;
+
+  String get navInternalStorage;
+
+  String get navSystem;
+
+  String get navRoot;
 }
 
 class _AppLocalizationsDelegate

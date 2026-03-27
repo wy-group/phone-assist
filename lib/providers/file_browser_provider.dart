@@ -8,7 +8,6 @@ class FileBrowserState {
   final List<DeviceFile> files;
   final bool isLoading;
   final String? error;
-  final String? message;
   final List<String> pathHistory;
 
   const FileBrowserState({
@@ -16,7 +15,6 @@ class FileBrowserState {
     this.files = const [],
     this.isLoading = false,
     this.error,
-    this.message,
     this.pathHistory = const ['/sdcard'],
   });
 
@@ -25,7 +23,6 @@ class FileBrowserState {
     List<DeviceFile>? files,
     bool? isLoading,
     String? Function()? error,
-    String? Function()? message,
     List<String>? pathHistory,
   }) {
     return FileBrowserState(
@@ -33,7 +30,6 @@ class FileBrowserState {
       files: files ?? this.files,
       isLoading: isLoading ?? this.isLoading,
       error: error != null ? error() : this.error,
-      message: message != null ? message() : this.message,
       pathHistory: pathHistory ?? this.pathHistory,
     );
   }
@@ -208,13 +204,6 @@ class FileBrowserNotifier extends StateNotifier<FileBrowserState> {
     return r.success;
   }
 
-  void clearMessage() {
-    state = state.copyWith(message: () => null);
-  }
-
-  void setMessage(String msg) {
-    state = state.copyWith(message: () => msg);
-  }
 }
 
 final fileBrowserProvider =
