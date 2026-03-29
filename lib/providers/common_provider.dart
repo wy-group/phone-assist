@@ -92,9 +92,17 @@ class CommonNotifier extends StateNotifier<CommonState> {
     }
   }
 
+  static const _maxOutputLength = 10000;
+
   Future<void> _execAndShow(String command) async {
     final result = await AdbTool.exec(command);
-    showTip(result.isEmpty ? 'No result returned' : result);
+    if (result.isEmpty) {
+      showTip('No result returned');
+    } else if (result.length > _maxOutputLength) {
+      showTip('${result.substring(0, _maxOutputLength)}\n\n... (truncated)');
+    } else {
+      showTip(result);
+    }
   }
 
   Future<void> _installApp() async {

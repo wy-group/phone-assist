@@ -109,7 +109,9 @@ class _MirrorWindowContentState extends State<_MirrorWindowContent> {
             _actualFps = fps;
           });
         }
-      } catch (_) {}
+      } catch (e) {
+        // screencap failed, will retry on next loop iteration
+      }
     }
   }
 

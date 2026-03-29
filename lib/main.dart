@@ -10,13 +10,26 @@ void main(List<String> args) async {
 
   // Sub-window entry point
   if (args.firstOrNull == 'multi_window') {
-    final windowId = int.parse(args[1]);
-    final argument = args.length > 2 ? jsonDecode(args[2]) as Map<String, dynamic> : <String, dynamic>{};
+    if (args.length < 2) return;
+    final windowId = int.tryParse(args[1]);
+    if (windowId == null) return;
+    Map<String, dynamic> argument = <String, dynamic>{};
+    if (args.length > 2) {
+      try {
+        argument = jsonDecode(args[2]) as Map<String, dynamic>;
+      } catch (e) {
+        // Invalid JSON argument, use empty map
+      }
+    }
     runApp(MirrorWindowApp(windowId: windowId, argument: argument));
     return;
   }
 
   // Main window
-  await AdbPathManager.getAdbPath();
+  try {
+    await AdbPathManager.getAdbPath();
+  } catch (e) {
+    // ADB not found on startup, user can set it in settings
+  }
   runApp(const ProviderScope(child: PhoneAssistApp()));
 }

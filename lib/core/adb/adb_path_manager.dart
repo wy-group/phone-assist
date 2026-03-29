@@ -91,7 +91,7 @@ class AdbPathManager {
       final result = await Process.run(path, ['version']);
       return result.exitCode == 0 &&
           result.stdout.toString().contains('Android Debug Bridge');
-    } catch (_) {
+    } catch (e) {
       return false;
     }
   }
@@ -105,30 +105,37 @@ class AdbPathManager {
         final path = result.stdout.toString().trim().split('\n').first.trim();
         if (path.isNotEmpty && await _isValidAdb(path)) return path;
       }
-    } catch (_) {}
+    } catch (e) {
+      // Failed to locate adb from system PATH
+    }
     return null;
   }
 
   static Future<String?> _findAdbInCommonPaths() async {
     final userName = Platform.environment['USER'] ??
-        Platform.environment['USERNAME'] ??
-        '';
+        Platform.environment['USERNAME'];
     final paths = <String>[];
 
     if (Platform.isMacOS) {
+      if (userName != null && userName.isNotEmpty) {
+        paths.add('/Users/$userName/Library/Android/sdk/platform-tools/adb');
+      }
       paths.addAll([
-        '/Users/$userName/Library/Android/sdk/platform-tools/adb',
         '/opt/homebrew/bin/adb',
         '/usr/local/bin/adb',
       ]);
     } else if (Platform.isWindows) {
-      paths.addAll([
-        'C:\\Users\\$userName\\AppData\\Local\\Android\\sdk\\platform-tools\\adb.exe',
-        'C:\\Program Files (x86)\\Android\\android-sdk\\platform-tools\\adb.exe',
-      ]);
+      if (userName != null && userName.isNotEmpty) {
+        paths.add(
+            'C:\\Users\\$userName\\AppData\\Local\\Android\\sdk\\platform-tools\\adb.exe');
+      }
+      paths.add(
+          'C:\\Program Files (x86)\\Android\\android-sdk\\platform-tools\\adb.exe');
     } else {
+      if (userName != null && userName.isNotEmpty) {
+        paths.add('/home/$userName/Android/Sdk/platform-tools/adb');
+      }
       paths.addAll([
-        '/home/$userName/Android/Sdk/platform-tools/adb',
         '/usr/local/bin/adb',
         '/usr/bin/adb',
       ]);

@@ -20,15 +20,23 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
   static const _localeKey = 'app_locale';
 
   Future<void> _loadLocale() async {
-    final prefs = await SharedPreferences.getInstance();
-    final code = prefs.getString(_localeKey) ?? 'zh';
-    state = state.copyWith(locale: Locale(code));
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final code = prefs.getString(_localeKey) ?? 'zh';
+      state = state.copyWith(locale: Locale(code));
+    } catch (e) {
+      // Fallback to default locale on failure
+    }
   }
 
   Future<void> setLocale(Locale locale) async {
     state = state.copyWith(locale: locale);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_localeKey, locale.languageCode);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_localeKey, locale.languageCode);
+    } catch (e) {
+      // Save failed, locale will reset on next launch
+    }
   }
 }
 

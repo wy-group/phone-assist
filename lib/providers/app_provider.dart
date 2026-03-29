@@ -46,27 +46,36 @@ class AppNotifier extends StateNotifier<AppState> {
 
   Future<void> getAppList() async {
     state = state.copyWith(isLoading: true);
-    final output = await AdbTool.exec('pm list packages -f -3');
-    final list = <AppInfo>[];
-    for (final line in output.split('\n')) {
-      final match = RegExp(r'package:(.+)=([\w\.\-\+]+)').firstMatch(line);
-      if (match != null) {
-        final packageName = match.group(2)!;
-        final name = packageName.split('.').last;
-        list.add(AppInfo(appName: name, packageName: packageName));
+    try {
+      final output = await AdbTool.exec('pm list packages -f -3');
+      final list = <AppInfo>[];
+      for (final line in output.split('\n')) {
+        final match = RegExp(r'package:(.+)=([\w\.\-\+]+)').firstMatch(line);
+        if (match != null) {
+          final packageName = match.group(2)!;
+          final name = packageName.split('.').last;
+          list.add(AppInfo(appName: name, packageName: packageName));
+        }
       }
+      state = state.copyWith(appList: list, isLoading: false);
+    } catch (e) {
+      state = state.copyWith(isLoading: false);
+      showTip('Failed to load app list: $e');
     }
-    state = state.copyWith(appList: list, isLoading: false);
   }
 
-  void selectApp(AppInfo? app) {
+  Future<void> selectApp(AppInfo? app) async {
     state = state.copyWith(selectedApp: () => app);
-    if (app != null) loadAppInfo(app.packageName);
+    if (app != null) await loadAppInfo(app.packageName);
   }
 
   Future<void> loadAppInfo(String packageName) async {
-    final dump = await AdbTool.exec('dumpsys package $packageName');
-    state = state.copyWith(appInfo: () => _parseAppInfo(dump));
+    try {
+      final dump = await AdbTool.exec('dumpsys package $packageName');
+      state = state.copyWith(appInfo: () => _parseAppInfo(dump));
+    } catch (e) {
+      showTip('Failed to load app info: $e');
+    }
   }
 
   AppInfoData _parseAppInfo(String dump) {

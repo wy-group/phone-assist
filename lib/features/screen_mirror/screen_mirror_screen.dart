@@ -46,7 +46,9 @@ class _ScreenMirrorScreenState extends ConsumerState<ScreenMirrorScreen> {
   void _recallWindow() {
     try {
       _popoutController?.close();
-    } catch (_) {}
+    } catch (e) {
+      // Window may already be closed
+    }
     _popoutController = null;
     setState(() => _poppedOut = false);
   }

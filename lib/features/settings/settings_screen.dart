@@ -279,15 +279,18 @@ class _UpdateDialogState extends State<_UpdateDialog> {
       final file = File(filePath);
       final sink = file.openWrite();
 
-      int received = 0;
-      await for (final chunk in response.stream) {
-        sink.add(chunk);
-        received += chunk.length;
-        if (totalBytes > 0) {
-          setState(() => _progress = received / totalBytes);
+      try {
+        int received = 0;
+        await for (final chunk in response.stream) {
+          sink.add(chunk);
+          received += chunk.length;
+          if (totalBytes > 0) {
+            setState(() => _progress = received / totalBytes);
+          }
         }
+      } finally {
+        await sink.close();
       }
-      await sink.close();
 
       if (!mounted) return;
       Navigator.of(context).pop();
