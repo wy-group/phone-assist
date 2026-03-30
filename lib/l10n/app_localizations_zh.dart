@@ -655,4 +655,40 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get goToDownload => '前往下载';
+
+  @override
+  String get portReverse => '端口映射';
+
+  @override
+  String get portNumber => '端口号';
+
+  @override
+  String get devicePort => '设备端口';
+
+  @override
+  String get hostPort => '本机端口';
+
+  @override
+  String get portReverseAdd => '添加';
+
+  @override
+  String get portReverseRemove => '移除';
+
+  @override
+  String get portReverseFailed => '端口映射失败';
+
+  @override
+  String get portInvalid => '请输入有效端口号 (1-65535)';
+
+  @override
+  String get portSameAsDevice => '本机端口与设备端口相同';
+
+  @override
+  String get currentMappings => '当前映射';
+
+  @override
+  String get noMappings => '暂无端口映射';
+
+  @override
+  String get removeAll => '全部移除';
 }

@@ -265,6 +265,49 @@ class AdbTool {
     return r.success;
   }
 
+  // ---------- port reverse ----------
+
+  static Future<AdbResult> reverseAdd(int remotePort, int localPort,
+      [String? deviceId]) {
+    return _executeCommand([
+      ..._deviceArgs(deviceId),
+      'reverse',
+      'tcp:$remotePort',
+      'tcp:$localPort',
+    ]);
+  }
+
+  static Future<AdbResult> reverseRemove(int remotePort, [String? deviceId]) {
+    return _executeCommand([
+      ..._deviceArgs(deviceId),
+      'reverse',
+      '--remove',
+      'tcp:$remotePort',
+    ]);
+  }
+
+  static Future<AdbResult> reverseRemoveAll([String? deviceId]) {
+    return _executeCommand([
+      ..._deviceArgs(deviceId),
+      'reverse',
+      '--remove-all',
+    ]);
+  }
+
+  static Future<List<String>> reverseList([String? deviceId]) async {
+    final r = await _executeCommand([
+      ..._deviceArgs(deviceId),
+      'reverse',
+      '--list',
+    ]);
+    if (!r.success || r.output.isEmpty) return [];
+    return r.output
+        .split('\n')
+        .map((l) => l.trim())
+        .where((l) => l.isNotEmpty)
+        .toList();
+  }
+
   // ---------- raw adb command ----------
 
   static Future<String> executeRaw(List<String> args) async {

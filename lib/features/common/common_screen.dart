@@ -47,6 +47,10 @@ class CommonScreen extends ConsumerWidget {
           title: l10n.readClipboard,
           icon: Icons.content_copy,
           type: AdbFunctionType.readClipboard),
+      AdbFunction(
+          title: l10n.portReverse,
+          icon: Icons.swap_horiz,
+          type: AdbFunctionType.portReverse),
     ];
 
     final sysItems = [
@@ -92,6 +96,9 @@ class CommonScreen extends ConsumerWidget {
       }
       if (next.showInputDialog && !(prev?.showInputDialog ?? false)) {
         _showTextInputDialog(context, notifier, l10n);
+      }
+      if (next.showPortReverseDialog && !(prev?.showPortReverseDialog ?? false)) {
+        _showPortReverseDialog(context, notifier, l10n);
       }
     });
 
@@ -168,6 +175,16 @@ class CommonScreen extends ConsumerWidget {
     );
   }
 
+  void _showPortReverseDialog(
+      BuildContext context, CommonNotifier notifier, AppLocalizations l10n) {
+    showDialog(
+      context: context,
+      builder: (ctx) => _PortReverseDialog(notifier: notifier, l10n: l10n),
+    ).then((_) {
+      notifier.setShowPortReverseDialog(false);
+    });
+  }
+
   void _showTextInputDialog(
       BuildContext context, CommonNotifier notifier, AppLocalizations l10n) {
     final controller = TextEditingController();
@@ -208,5 +225,224 @@ class CommonScreen extends ConsumerWidget {
       notifier.setShowInputDialog(false);
       controller.dispose();
     });
+  }
+}
+
+class _PortReverseDialog extends StatefulWidget {
+  final CommonNotifier notifier;
+  final AppLocalizations l10n;
+
+  const _PortReverseDialog({required this.notifier, required this.l10n});
+
+  @override
+  State<_PortReverseDialog> createState() => _PortReverseDialogState();
+}
+
+class _PortReverseDialogState extends State<_PortReverseDialog> {
+  final _remotePortController = TextEditingController();
+  final _localPortController = TextEditingController();
+  List<String> _mappings = [];
+  bool _loading = true;
+  bool _samePort = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadMappings();
+  }
+
+  @override
+  void dispose() {
+    _remotePortController.dispose();
+    _localPortController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadMappings() async {
+    setState(() => _loading = true);
+    final list = await widget.notifier.getReverseMappings();
+    if (mounted) setState(() { _mappings = list; _loading = false; });
+  }
+
+  Future<void> _addMapping() async {
+    final remotePort = int.tryParse(_remotePortController.text.trim());
+    if (remotePort == null || remotePort <= 0 || remotePort > 65535) {
+      widget.notifier.showTip(widget.l10n.portInvalid);
+      return;
+    }
+    final localPort = _samePort
+        ? remotePort
+        : int.tryParse(_localPortController.text.trim());
+    if (localPort == null || localPort <= 0 || localPort > 65535) {
+      widget.notifier.showTip(widget.l10n.portInvalid);
+      return;
+    }
+    final success = await widget.notifier.addReverseMapping(remotePort, localPort);
+    if (success) {
+      _remotePortController.clear();
+      _localPortController.clear();
+      await _loadMappings();
+    } else {
+      widget.notifier.showTip(widget.l10n.portReverseFailed);
+    }
+  }
+
+  Future<void> _removeMapping(String mapping) async {
+    // mapping format: "(reverse) tcp:8081 tcp:8081"
+    final match = RegExp(r'tcp:(\d+)').firstMatch(mapping);
+    if (match == null) return;
+    final port = int.tryParse(match.group(1)!);
+    if (port == null) return;
+    await widget.notifier.removeReverseMapping(port);
+    await _loadMappings();
+  }
+
+  Future<void> _removeAll() async {
+    await widget.notifier.removeAllReverseMappings();
+    await _loadMappings();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = widget.l10n;
+    return AlertDialog(
+      title: Row(
+        children: [
+          const Icon(Icons.swap_horiz, color: Colors.blue),
+          const SizedBox(width: 8),
+          Text(l10n.portReverse),
+        ],
+      ),
+      content: SizedBox(
+        width: 420,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Add mapping
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _remotePortController,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: _samePort ? l10n.portNumber : l10n.devicePort,
+                      hintText: '8081',
+                      border: const OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                  ),
+                ),
+                if (!_samePort) ...[
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 8),
+                    child: Icon(Icons.arrow_forward, size: 20),
+                  ),
+                  Expanded(
+                    child: TextField(
+                      controller: _localPortController,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        labelText: l10n.hostPort,
+                        hintText: '8081',
+                        border: const OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                    ),
+                  ),
+                ],
+                const SizedBox(width: 8),
+                FilledButton(
+                  onPressed: _addMapping,
+                  child: Text(l10n.portReverseAdd),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                SizedBox(
+                  height: 24,
+                  child: Checkbox(
+                    value: _samePort,
+                    onChanged: (v) => setState(() => _samePort = v ?? true),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ),
+                Text(l10n.portSameAsDevice, style: const TextStyle(fontSize: 12)),
+              ],
+            ),
+            const SizedBox(height: 12),
+            // Current mappings
+            Row(
+              children: [
+                Text(l10n.currentMappings,
+                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                const Spacer(),
+                if (_mappings.isNotEmpty)
+                  TextButton.icon(
+                    icon: const Icon(Icons.delete_sweep, size: 16),
+                    label: Text(l10n.removeAll, style: const TextStyle(fontSize: 12)),
+                    onPressed: _removeAll,
+                    style: TextButton.styleFrom(
+                      foregroundColor: Colors.red,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Container(
+              constraints: const BoxConstraints(maxHeight: 200),
+              decoration: BoxDecoration(
+                color: Colors.grey.shade100,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: _loading
+                  ? const Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                    )
+                  : _mappings.isEmpty
+                      ? Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Center(
+                            child: Text(l10n.noMappings,
+                                style: TextStyle(color: Colors.grey[500], fontSize: 13)),
+                          ),
+                        )
+                      : ListView.separated(
+                          shrinkWrap: true,
+                          itemCount: _mappings.length,
+                          separatorBuilder: (_, __) => const Divider(height: 1),
+                          itemBuilder: (_, i) {
+                            return ListTile(
+                              dense: true,
+                              visualDensity: VisualDensity.compact,
+                              leading: const Icon(Icons.compare_arrows, size: 18),
+                              title: Text(_mappings[i],
+                                  style: const TextStyle(
+                                      fontSize: 13, fontFamily: 'monospace')),
+                              trailing: IconButton(
+                                icon: const Icon(Icons.close, size: 16),
+                                onPressed: () => _removeMapping(_mappings[i]),
+                                tooltip: l10n.portReverseRemove,
+                                visualDensity: VisualDensity.compact,
+                              ),
+                            );
+                          },
+                        ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.confirm),
+        ),
+      ],
+    );
   }
 }
