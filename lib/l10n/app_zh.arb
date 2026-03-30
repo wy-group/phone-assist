@@ -275,5 +275,18 @@
     "placeholders": { "version": { "type": "String" } }
   },
   "releaseNotes": "更新日志",
-  "goToDownload": "前往下载"
+  "goToDownload": "前往下载",
+
+  "portReverse": "端口映射",
+  "portNumber": "端口号",
+  "devicePort": "设备端口",
+  "hostPort": "本机端口",
+  "portReverseAdd": "添加",
+  "portReverseRemove": "移除",
+  "portReverseFailed": "端口映射失败",
+  "portInvalid": "请输入有效端口号 (1-65535)",
+  "portSameAsDevice": "本机端口与设备端口相同",
+  "currentMappings": "当前映射",
+  "noMappings": "暂无端口映射",
+  "removeAll": "全部移除"
 }

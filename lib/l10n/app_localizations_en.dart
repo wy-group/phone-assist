@@ -659,4 +659,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goToDownload => 'Download';
+
+  @override
+  String get portReverse => 'Port Mapping';
+
+  @override
+  String get portNumber => 'Port';
+
+  @override
+  String get devicePort => 'Device Port';
+
+  @override
+  String get hostPort => 'Host Port';
+
+  @override
+  String get portReverseAdd => 'Add';
+
+  @override
+  String get portReverseRemove => 'Remove';
+
+  @override
+  String get portReverseFailed => 'Port mapping failed';
+
+  @override
+  String get portInvalid => 'Please enter a valid port (1-65535)';
+
+  @override
+  String get portSameAsDevice => 'Host port same as device port';
+
+  @override
+  String get currentMappings => 'Current Mappings';
+
+  @override
+  String get noMappings => 'No port mappings';
+
+  @override
+  String get removeAll => 'Remove All';
 }

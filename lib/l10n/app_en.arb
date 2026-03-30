@@ -230,5 +230,18 @@
     "placeholders": { "version": { "type": "String" } }
   },
   "releaseNotes": "Release Notes",
-  "goToDownload": "Download"
+  "goToDownload": "Download",
+
+  "portReverse": "Port Mapping",
+  "portNumber": "Port",
+  "devicePort": "Device Port",
+  "hostPort": "Host Port",
+  "portReverseAdd": "Add",
+  "portReverseRemove": "Remove",
+  "portReverseFailed": "Port mapping failed",
+  "portInvalid": "Please enter a valid port (1-65535)",
+  "portSameAsDevice": "Host port same as device port",
+  "currentMappings": "Current Mappings",
+  "noMappings": "No port mappings",
+  "removeAll": "Remove All"
 }

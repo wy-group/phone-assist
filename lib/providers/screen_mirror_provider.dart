@@ -1,4 +1,4 @@
-import 'dart:async';
+import 'dart:async' show unawaited;
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -67,7 +67,9 @@ class ScreenMirrorNotifier extends StateNotifier<ScreenMirrorState> {
       if (!_disposed) {
         state = state.copyWith(scrcpyAvailable: result.exitCode == 0);
       }
-    } catch (_) {}
+    } catch (e) {
+      // scrcpy detection failed, not critical
+    }
   }
 
   void setMode(MirrorMode mode) {
@@ -76,7 +78,7 @@ class ScreenMirrorNotifier extends StateNotifier<ScreenMirrorState> {
   }
 
   Future<void> start() async {
-    if (state.isRunning) return;
+    if (state.isRunning || _looping) return;
 
     if (state.mode == MirrorMode.scrcpy) {
       await _startScrcpy();
@@ -95,7 +97,7 @@ class ScreenMirrorNotifier extends StateNotifier<ScreenMirrorState> {
     state = state.copyWith(isRunning: true, error: () => null);
     _frameTimes.clear();
     _looping = true;
-    _captureLoop();
+    unawaited(_captureLoop());
   }
 
   Future<void> _captureLoop() async {

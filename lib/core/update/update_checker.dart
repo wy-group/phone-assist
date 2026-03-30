@@ -39,13 +39,10 @@ class ReleaseInfo {
                 ? 'windows'
                 : '';
     if (keyword.isEmpty) return null;
-    try {
-      return assets.firstWhere(
-        (a) => a.name.toLowerCase().contains(keyword),
-      );
-    } catch (_) {
-      return null;
+    for (final a in assets) {
+      if (a.name.toLowerCase().contains(keyword)) return a;
     }
+    return null;
   }
 }
 
@@ -90,7 +87,7 @@ class UpdateChecker {
         );
       }
       return null;
-    } catch (_) {
+    } catch (e) {
       return null;
     }
   }

@@ -7,6 +7,14 @@ import 'adb_result.dart';
 class AdbTool {
   static String? selectedDeviceId;
 
+  /// Escape a string for safe use inside single quotes in a POSIX shell command.
+  static String _shellEscape(String s) =>
+      "'${s.replaceAll("'", "'\\''")}'";
+
+  /// Validate Android package name format.
+  static bool _isValidPackageName(String name) =>
+      RegExp(r'^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$').hasMatch(name);
+
   // ---------- core execution ----------
 
   static const _commandTimeout = Duration(seconds: 30);
@@ -92,7 +100,7 @@ class AdbTool {
       final pull = await _executeCommand([...args, 'pull', remote, savePath]);
       await _executeCommand([...args, 'shell', 'rm', remote]);
       return pull.success;
-    } catch (_) {
+    } catch (e) {
       return false;
     }
   }
@@ -103,19 +111,21 @@ class AdbTool {
     final id = deviceId ?? selectedDeviceId;
     if (id == null || id.isEmpty) return false;
     final r = await _executeCommand([..._deviceArgs(id), 'install', '-r', apkPath]);
-    return r.output.contains('Success');
+    return r.success && r.output.contains('Success');
   }
 
   static Future<bool> uninstallApp(String packageName, [String? deviceId]) async {
     final id = deviceId ?? selectedDeviceId;
     if (id == null || id.isEmpty) return false;
+    if (!_isValidPackageName(packageName)) return false;
     final r = await _executeCommand([..._deviceArgs(id), 'uninstall', packageName]);
-    return r.output.contains('Success');
+    return r.success && r.output.contains('Success');
   }
 
   // ---------- launch app ----------
 
   static Future<bool> launchApp(String packageName, [String? deviceId]) async {
+    if (!_isValidPackageName(packageName)) return false;
     final r = await execShell(
       'am start -n \$(cmd package resolve-activity --brief $packageName | tail -n 1)',
       deviceId,
@@ -134,7 +144,20 @@ class AdbTool {
   static Future<bool> inputText(String text, [String? deviceId]) async {
     final id = deviceId ?? selectedDeviceId;
     if (id == null || id.isEmpty) return false;
-    final processed = text.replaceAll(' ', '%s');
+    // Escape special characters for ADB input text:
+    // space -> %s, & -> \&, < -> \<, > -> \>, etc.
+    final processed = text
+        .replaceAll('\\', '\\\\')
+        .replaceAll(' ', '%s')
+        .replaceAll('&', '\\&')
+        .replaceAll('<', '\\<')
+        .replaceAll('>', '\\>')
+        .replaceAll('(', '\\(')
+        .replaceAll(')', '\\)')
+        .replaceAll(';', '\\;')
+        .replaceAll('|', '\\|')
+        .replaceAll("'", "\\'")
+        .replaceAll('"', '\\"');
     final r = await _executeCommand([
       ..._deviceArgs(id),
       'shell',
@@ -167,7 +190,7 @@ class AdbTool {
   // ---------- file browser ----------
 
   static Future<AdbResult> listFiles(String path, [String? deviceId]) {
-    return execShell('ls -la "$path"', deviceId);
+    return execShell('ls -la ${_shellEscape(path)}', deviceId);
   }
 
   static Future<AdbResult> pushFile(String localPath, String remotePath,
@@ -177,12 +200,12 @@ class AdbTool {
   }
 
   static Future<AdbResult> deleteFile(String remotePath, [String? deviceId]) {
-    return execShell('rm -rf "$remotePath"', deviceId);
+    return execShell('rm -rf ${_shellEscape(remotePath)}', deviceId);
   }
 
   static Future<AdbResult> createDirectory(String remotePath,
       [String? deviceId]) {
-    return execShell('mkdir -p "$remotePath"', deviceId);
+    return execShell('mkdir -p ${_shellEscape(remotePath)}', deviceId);
   }
 
   // ---------- screen mirror ----------
@@ -206,7 +229,7 @@ class AdbTool {
       final bytes = result.stdout as List<int>;
       if (bytes.length < 100) return null; // too small, likely error
       return bytes;
-    } catch (_) {
+    } catch (e) {
       return null;
     }
   }
@@ -215,8 +238,13 @@ class AdbTool {
     final r = await execShell('wm size', deviceId);
     // Output: "Physical size: 1080x2400"
     final match = RegExp(r'(\d+)x(\d+)').firstMatch(r.output);
-    if (match == null) return null;
-    return (int.parse(match.group(1)!), int.parse(match.group(2)!));
+    final w = match?.group(1);
+    final h = match?.group(2);
+    if (w == null || h == null) return null;
+    final width = int.tryParse(w);
+    final height = int.tryParse(h);
+    if (width == null || height == null || width <= 0 || height <= 0) return null;
+    return (width, height);
   }
 
   static Future<bool> inputTap(int x, int y, [String? deviceId]) async {
@@ -235,6 +263,49 @@ class AdbTool {
   static Future<bool> inputKeyEvent(int keyCode, [String? deviceId]) async {
     final r = await execShell('input keyevent $keyCode', deviceId);
     return r.success;
+  }
+
+  // ---------- port reverse ----------
+
+  static Future<AdbResult> reverseAdd(int remotePort, int localPort,
+      [String? deviceId]) {
+    return _executeCommand([
+      ..._deviceArgs(deviceId),
+      'reverse',
+      'tcp:$remotePort',
+      'tcp:$localPort',
+    ]);
+  }
+
+  static Future<AdbResult> reverseRemove(int remotePort, [String? deviceId]) {
+    return _executeCommand([
+      ..._deviceArgs(deviceId),
+      'reverse',
+      '--remove',
+      'tcp:$remotePort',
+    ]);
+  }
+
+  static Future<AdbResult> reverseRemoveAll([String? deviceId]) {
+    return _executeCommand([
+      ..._deviceArgs(deviceId),
+      'reverse',
+      '--remove-all',
+    ]);
+  }
+
+  static Future<List<String>> reverseList([String? deviceId]) async {
+    final r = await _executeCommand([
+      ..._deviceArgs(deviceId),
+      'reverse',
+      '--list',
+    ]);
+    if (!r.success || r.output.isEmpty) return [];
+    return r.output
+        .split('\n')
+        .map((l) => l.trim())
+        .where((l) => l.isNotEmpty)
+        .toList();
   }
 
   // ---------- raw adb command ----------

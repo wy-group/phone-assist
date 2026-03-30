@@ -87,7 +87,7 @@ class DevicesNotifier extends StateNotifier<DevicesState> {
 
   Future<void> _loadDeviceInfo(String deviceId) async {
     state = state.copyWith(isLoading: true);
-
+    try {
     final args = ['-s', deviceId, 'shell', 'getprop'];
     final propsOutput = await AdbTool.executeRaw(args);
     final propMap = <String, String>{};
@@ -185,6 +185,9 @@ class DevicesNotifier extends StateNotifier<DevicesState> {
       ),
       isLoading: false,
     );
+    } catch (e) {
+      state = state.copyWith(isLoading: false);
+    }
   }
 }
 

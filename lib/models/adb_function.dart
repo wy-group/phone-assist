@@ -7,6 +7,7 @@ enum AdbFunctionType {
   screenshot,
   viewCurrentActivity,
   readClipboard,
+  portReverse,
   // system
   rebootDevice,
   isRooted,

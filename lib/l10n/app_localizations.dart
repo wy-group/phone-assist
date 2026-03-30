@@ -1321,6 +1321,78 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'前往下载'**
   String get goToDownload;
+
+  /// No description provided for @portReverse.
+  ///
+  /// In zh, this message translates to:
+  /// **'端口映射'**
+  String get portReverse;
+
+  /// No description provided for @portNumber.
+  ///
+  /// In zh, this message translates to:
+  /// **'端口号'**
+  String get portNumber;
+
+  /// No description provided for @devicePort.
+  ///
+  /// In zh, this message translates to:
+  /// **'设备端口'**
+  String get devicePort;
+
+  /// No description provided for @hostPort.
+  ///
+  /// In zh, this message translates to:
+  /// **'本机端口'**
+  String get hostPort;
+
+  /// No description provided for @portReverseAdd.
+  ///
+  /// In zh, this message translates to:
+  /// **'添加'**
+  String get portReverseAdd;
+
+  /// No description provided for @portReverseRemove.
+  ///
+  /// In zh, this message translates to:
+  /// **'移除'**
+  String get portReverseRemove;
+
+  /// No description provided for @portReverseFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'端口映射失败'**
+  String get portReverseFailed;
+
+  /// No description provided for @portInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入有效端口号 (1-65535)'**
+  String get portInvalid;
+
+  /// No description provided for @portSameAsDevice.
+  ///
+  /// In zh, this message translates to:
+  /// **'本机端口与设备端口相同'**
+  String get portSameAsDevice;
+
+  /// No description provided for @currentMappings.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前映射'**
+  String get currentMappings;
+
+  /// No description provided for @noMappings.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无端口映射'**
+  String get noMappings;
+
+  /// No description provided for @removeAll.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部移除'**
+  String get removeAll;
 }
 
 class _AppLocalizationsDelegate

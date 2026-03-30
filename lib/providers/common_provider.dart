@@ -7,23 +7,27 @@ class CommonState {
   final String? dialogMessage;
   final bool showDialog;
   final bool showInputDialog;
+  final bool showPortReverseDialog;
 
   const CommonState({
     this.dialogMessage,
     this.showDialog = false,
     this.showInputDialog = false,
+    this.showPortReverseDialog = false,
   });
 
   CommonState copyWith({
     String? Function()? dialogMessage,
     bool? showDialog,
     bool? showInputDialog,
+    bool? showPortReverseDialog,
   }) {
     return CommonState(
       dialogMessage:
           dialogMessage != null ? dialogMessage() : this.dialogMessage,
       showDialog: showDialog ?? this.showDialog,
       showInputDialog: showInputDialog ?? this.showInputDialog,
+      showPortReverseDialog: showPortReverseDialog ?? this.showPortReverseDialog,
     );
   }
 }
@@ -67,6 +71,8 @@ class CommonNotifier extends StateNotifier<CommonState> {
           await _viewActivity();
         case AdbFunctionType.readClipboard:
           await _readClipboard();
+        case AdbFunctionType.portReverse:
+          state = state.copyWith(showPortReverseDialog: true);
         case AdbFunctionType.rebootDevice:
           await _execAndShow('reboot');
         case AdbFunctionType.isRooted:
@@ -92,9 +98,17 @@ class CommonNotifier extends StateNotifier<CommonState> {
     }
   }
 
+  static const _maxOutputLength = 10000;
+
   Future<void> _execAndShow(String command) async {
     final result = await AdbTool.exec(command);
-    showTip(result.isEmpty ? 'No result returned' : result);
+    if (result.isEmpty) {
+      showTip('No result returned');
+    } else if (result.length > _maxOutputLength) {
+      showTip('${result.substring(0, _maxOutputLength)}\n\n... (truncated)');
+    } else {
+      showTip(result);
+    }
   }
 
   Future<void> _installApp() async {
@@ -209,6 +223,29 @@ class CommonNotifier extends StateNotifier<CommonState> {
   Future<void> sendInputText(String text) async {
     final success = await AdbTool.inputText(text);
     showTip(success ? 'Input successful' : 'Input failed');
+  }
+
+  void setShowPortReverseDialog(bool show) {
+    state = state.copyWith(showPortReverseDialog: show);
+  }
+
+  Future<List<String>> getReverseMappings() async {
+    return AdbTool.reverseList();
+  }
+
+  Future<bool> addReverseMapping(int remotePort, int localPort) async {
+    final r = await AdbTool.reverseAdd(remotePort, localPort);
+    return r.success;
+  }
+
+  Future<bool> removeReverseMapping(int remotePort) async {
+    final r = await AdbTool.reverseRemove(remotePort);
+    return r.success;
+  }
+
+  Future<bool> removeAllReverseMappings() async {
+    final r = await AdbTool.reverseRemoveAll();
+    return r.success;
   }
 }
 
