@@ -1393,6 +1393,174 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'全部移除'**
   String get removeAll;
+
+  /// No description provided for @autoMapping.
+  ///
+  /// In zh, this message translates to:
+  /// **'连接设备自动映射'**
+  String get autoMapping;
+
+  /// No description provided for @autoMappingEnabled.
+  ///
+  /// In zh, this message translates to:
+  /// **'已开启自动映射'**
+  String get autoMappingEnabled;
+
+  /// No description provided for @autoMappingDisabled.
+  ///
+  /// In zh, this message translates to:
+  /// **'已关闭自动映射'**
+  String get autoMappingDisabled;
+
+  /// No description provided for @savedPorts.
+  ///
+  /// In zh, this message translates to:
+  /// **'已保存的端口'**
+  String get savedPorts;
+
+  /// No description provided for @autoMappingApplied.
+  ///
+  /// In zh, this message translates to:
+  /// **'已自动映射 {count} 个端口'**
+  String autoMappingApplied(int count);
+
+  /// No description provided for @editMapping.
+  ///
+  /// In zh, this message translates to:
+  /// **'编辑'**
+  String get editMapping;
+
+  /// No description provided for @portEnabled.
+  ///
+  /// In zh, this message translates to:
+  /// **'已启用'**
+  String get portEnabled;
+
+  /// No description provided for @portDisabled.
+  ///
+  /// In zh, this message translates to:
+  /// **'已禁用'**
+  String get portDisabled;
+
+  /// No description provided for @launchEmulator.
+  ///
+  /// In zh, this message translates to:
+  /// **'启动模拟器'**
+  String get launchEmulator;
+
+  /// No description provided for @noEmulatorFound.
+  ///
+  /// In zh, this message translates to:
+  /// **'未找到可用的模拟器'**
+  String get noEmulatorFound;
+
+  /// No description provided for @emulatorNotFound.
+  ///
+  /// In zh, this message translates to:
+  /// **'未找到 emulator，请确认 Android SDK 已安装'**
+  String get emulatorNotFound;
+
+  /// No description provided for @emulatorLaunching.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在启动模拟器: {name}'**
+  String emulatorLaunching(String name);
+
+  /// No description provided for @emulatorLaunchFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'启动模拟器失败'**
+  String get emulatorLaunchFailed;
+
+  /// No description provided for @selectEmulator.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择模拟器'**
+  String get selectEmulator;
+
+  /// No description provided for @createEmulator.
+  ///
+  /// In zh, this message translates to:
+  /// **'创建模拟器'**
+  String get createEmulator;
+
+  /// No description provided for @deleteEmulator.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除'**
+  String get deleteEmulator;
+
+  /// No description provided for @avdName.
+  ///
+  /// In zh, this message translates to:
+  /// **'模拟器名称'**
+  String get avdName;
+
+  /// No description provided for @avdNameHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'输入名称(英文，无空格)'**
+  String get avdNameHint;
+
+  /// No description provided for @systemImage.
+  ///
+  /// In zh, this message translates to:
+  /// **'系统镜像'**
+  String get systemImage;
+
+  /// No description provided for @deviceProfile.
+  ///
+  /// In zh, this message translates to:
+  /// **'设备型号'**
+  String get deviceProfile;
+
+  /// No description provided for @create.
+  ///
+  /// In zh, this message translates to:
+  /// **'创建'**
+  String get create;
+
+  /// No description provided for @creating.
+  ///
+  /// In zh, this message translates to:
+  /// **'创建中...'**
+  String get creating;
+
+  /// No description provided for @createSuccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'模拟器创建成功'**
+  String get createSuccess;
+
+  /// No description provided for @createFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'创建失败'**
+  String get createFailed;
+
+  /// No description provided for @deleteConfirmEmulator.
+  ///
+  /// In zh, this message translates to:
+  /// **'确定删除模拟器 {name} 吗？'**
+  String deleteConfirmEmulator(String name);
+
+  /// No description provided for @noSystemImages.
+  ///
+  /// In zh, this message translates to:
+  /// **'未找到系统镜像，请先通过 SDK Manager 下载'**
+  String get noSystemImages;
+
+  /// No description provided for @noDeviceProfiles.
+  ///
+  /// In zh, this message translates to:
+  /// **'未找到设备型号'**
+  String get noDeviceProfiles;
+
+  /// No description provided for @avdManagerNotFound.
+  ///
+  /// In zh, this message translates to:
+  /// **'未找到 avdmanager，请确认 Android SDK cmdline-tools 已安装'**
+  String get avdManagerNotFound;
 }
 
 class _AppLocalizationsDelegate

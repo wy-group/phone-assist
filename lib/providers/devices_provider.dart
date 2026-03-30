@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/adb/adb_tool.dart';
+import '../core/adb/port_mapping_manager.dart';
 import '../models/device_info.dart';
 
 class DevicesState {
@@ -61,7 +63,18 @@ class DevicesNotifier extends StateNotifier<DevicesState> {
     if (selected != null) {
       AdbTool.selectedDeviceId = selected;
       await _loadDeviceInfo(selected);
+      await _autoApplyPortMappings();
     }
+  }
+
+  Future<void> _autoApplyPortMappings() async {
+    try {
+      final enabled = await PortMappingManager.isAutoMappingEnabled();
+      if (!enabled) return;
+      final mappings = await PortMappingManager.getSavedMappings();
+      if (mappings.isEmpty) return;
+      await PortMappingManager.applyEnabledMappings();
+    } catch (_) {}
   }
 
   Future<void> selectDevice(String? deviceId) async {

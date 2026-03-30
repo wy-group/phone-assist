@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:phone_assist/l10n/app_localizations.dart';
+import '../../core/adb/adb_tool.dart';
+import '../../core/adb/port_mapping_manager.dart';
 import '../../models/adb_function.dart';
 import '../../providers/common_provider.dart';
 import '../../widgets/grid_item_card.dart';
@@ -241,27 +243,44 @@ class _PortReverseDialog extends StatefulWidget {
 class _PortReverseDialogState extends State<_PortReverseDialog> {
   final _remotePortController = TextEditingController();
   final _localPortController = TextEditingController();
-  List<String> _mappings = [];
+  List<PortMapping> _savedMappings = [];
   bool _loading = true;
   bool _samePort = true;
+  bool _autoMapping = false;
+  int? _editingIndex;
+  final _editRemoteController = TextEditingController();
+  final _editLocalController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
-    _loadMappings();
+    _loadAll();
   }
 
   @override
   void dispose() {
     _remotePortController.dispose();
     _localPortController.dispose();
+    _editRemoteController.dispose();
+    _editLocalController.dispose();
     super.dispose();
   }
 
-  Future<void> _loadMappings() async {
+  Future<void> _loadAll() async {
     setState(() => _loading = true);
-    final list = await widget.notifier.getReverseMappings();
-    if (mounted) setState(() { _mappings = list; _loading = false; });
+    final enabled = await PortMappingManager.isAutoMappingEnabled();
+    final mappings = await PortMappingManager.getSavedMappings();
+    if (mounted) {
+      setState(() {
+        _autoMapping = enabled;
+        _savedMappings = mappings;
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _save() async {
+    await PortMappingManager.saveMappings(_savedMappings);
   }
 
   Future<void> _addMapping() async {
@@ -277,29 +296,76 @@ class _PortReverseDialogState extends State<_PortReverseDialog> {
       widget.notifier.showTip(widget.l10n.portInvalid);
       return;
     }
-    final success = await widget.notifier.addReverseMapping(remotePort, localPort);
-    if (success) {
-      _remotePortController.clear();
-      _localPortController.clear();
-      await _loadMappings();
-    } else {
+    final mapping = PortMapping(remotePort: remotePort, localPort: localPort);
+    // Apply immediately
+    final r = await AdbTool.reverseAdd(remotePort, localPort);
+    if (!r.success) {
       widget.notifier.showTip(widget.l10n.portReverseFailed);
+      return;
     }
+    setState(() => _savedMappings.add(mapping));
+    await _save();
+    _remotePortController.clear();
+    _localPortController.clear();
   }
 
-  Future<void> _removeMapping(String mapping) async {
-    // mapping format: "(reverse) tcp:8081 tcp:8081"
-    final match = RegExp(r'tcp:(\d+)').firstMatch(mapping);
-    if (match == null) return;
-    final port = int.tryParse(match.group(1)!);
-    if (port == null) return;
-    await widget.notifier.removeReverseMapping(port);
-    await _loadMappings();
+  Future<void> _toggleMapping(int index, bool enabled) async {
+    final m = _savedMappings[index];
+    if (enabled) {
+      await AdbTool.reverseAdd(m.remotePort, m.localPort);
+    } else {
+      await AdbTool.reverseRemove(m.remotePort);
+    }
+    setState(() => _savedMappings[index] = m.copyWith(enabled: enabled));
+    await _save();
+  }
+
+  Future<void> _removeMapping(int index) async {
+    final m = _savedMappings[index];
+    if (m.enabled) {
+      await AdbTool.reverseRemove(m.remotePort);
+    }
+    setState(() => _savedMappings.removeAt(index));
+    await _save();
   }
 
   Future<void> _removeAll() async {
     await widget.notifier.removeAllReverseMappings();
-    await _loadMappings();
+    setState(() => _savedMappings.clear());
+    await _save();
+  }
+
+  void _startEdit(int index) {
+    final m = _savedMappings[index];
+    _editRemoteController.text = m.remotePort.toString();
+    _editLocalController.text = m.localPort.toString();
+    setState(() => _editingIndex = index);
+  }
+
+  Future<void> _confirmEdit(int index) async {
+    final newRemote = int.tryParse(_editRemoteController.text.trim());
+    final newLocal = int.tryParse(_editLocalController.text.trim());
+    if (newRemote == null || newRemote <= 0 || newRemote > 65535 ||
+        newLocal == null || newLocal <= 0 || newLocal > 65535) {
+      widget.notifier.showTip(widget.l10n.portInvalid);
+      return;
+    }
+    final old = _savedMappings[index];
+    // Remove old mapping if it was enabled
+    if (old.enabled) {
+      await AdbTool.reverseRemove(old.remotePort);
+    }
+    final updated = PortMapping(
+        remotePort: newRemote, localPort: newLocal, enabled: old.enabled);
+    // Apply new if enabled
+    if (updated.enabled) {
+      await AdbTool.reverseAdd(updated.remotePort, updated.localPort);
+    }
+    setState(() {
+      _savedMappings[index] = updated;
+      _editingIndex = null;
+    });
+    await _save();
   }
 
   @override
@@ -314,7 +380,7 @@ class _PortReverseDialogState extends State<_PortReverseDialog> {
         ],
       ),
       content: SizedBox(
-        width: 420,
+        width: 450,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -327,7 +393,8 @@ class _PortReverseDialogState extends State<_PortReverseDialog> {
                     controller: _remotePortController,
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
-                      labelText: _samePort ? l10n.portNumber : l10n.devicePort,
+                      labelText:
+                          _samePort ? l10n.portNumber : l10n.devicePort,
                       hintText: '8081',
                       border: const OutlineInputBorder(),
                       isDense: true,
@@ -370,20 +437,43 @@ class _PortReverseDialogState extends State<_PortReverseDialog> {
                     visualDensity: VisualDensity.compact,
                   ),
                 ),
-                Text(l10n.portSameAsDevice, style: const TextStyle(fontSize: 12)),
+                Text(l10n.portSameAsDevice,
+                    style: const TextStyle(fontSize: 12)),
+              ],
+            ),
+            const SizedBox(height: 8),
+            // Auto mapping toggle
+            Row(
+              children: [
+                SizedBox(
+                  height: 24,
+                  child: Switch(
+                    value: _autoMapping,
+                    onChanged: (v) async {
+                      setState(() => _autoMapping = v);
+                      await PortMappingManager.setAutoMapping(v);
+                    },
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(l10n.autoMapping,
+                    style: const TextStyle(fontSize: 12)),
               ],
             ),
             const SizedBox(height: 12),
-            // Current mappings
+            // Saved mappings
             Row(
               children: [
                 Text(l10n.currentMappings,
-                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w600, fontSize: 13)),
                 const Spacer(),
-                if (_mappings.isNotEmpty)
+                if (_savedMappings.isNotEmpty)
                   TextButton.icon(
                     icon: const Icon(Icons.delete_sweep, size: 16),
-                    label: Text(l10n.removeAll, style: const TextStyle(fontSize: 12)),
+                    label: Text(l10n.removeAll,
+                        style: const TextStyle(fontSize: 12)),
                     onPressed: _removeAll,
                     style: TextButton.styleFrom(
                       foregroundColor: Colors.red,
@@ -394,7 +484,7 @@ class _PortReverseDialogState extends State<_PortReverseDialog> {
             ),
             const SizedBox(height: 4),
             Container(
-              constraints: const BoxConstraints(maxHeight: 200),
+              constraints: const BoxConstraints(maxHeight: 260),
               decoration: BoxDecoration(
                 color: Colors.grey.shade100,
                 borderRadius: BorderRadius.circular(8),
@@ -402,33 +492,77 @@ class _PortReverseDialogState extends State<_PortReverseDialog> {
               child: _loading
                   ? const Padding(
                       padding: EdgeInsets.all(16),
-                      child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                      child: Center(
+                          child:
+                              CircularProgressIndicator(strokeWidth: 2)),
                     )
-                  : _mappings.isEmpty
+                  : _savedMappings.isEmpty
                       ? Padding(
                           padding: const EdgeInsets.all(16),
                           child: Center(
                             child: Text(l10n.noMappings,
-                                style: TextStyle(color: Colors.grey[500], fontSize: 13)),
+                                style: TextStyle(
+                                    color: Colors.grey[500], fontSize: 13)),
                           ),
                         )
                       : ListView.separated(
                           shrinkWrap: true,
-                          itemCount: _mappings.length,
-                          separatorBuilder: (_, __) => const Divider(height: 1),
+                          itemCount: _savedMappings.length,
+                          separatorBuilder: (_, __) =>
+                              const Divider(height: 1),
                           itemBuilder: (_, i) {
+                            final m = _savedMappings[i];
+                            if (_editingIndex == i) {
+                              return _buildEditRow(i);
+                            }
                             return ListTile(
                               dense: true,
                               visualDensity: VisualDensity.compact,
-                              leading: const Icon(Icons.compare_arrows, size: 18),
-                              title: Text(_mappings[i],
-                                  style: const TextStyle(
-                                      fontSize: 13, fontFamily: 'monospace')),
-                              trailing: IconButton(
-                                icon: const Icon(Icons.close, size: 16),
-                                onPressed: () => _removeMapping(_mappings[i]),
-                                tooltip: l10n.portReverseRemove,
-                                visualDensity: VisualDensity.compact,
+                              leading: SizedBox(
+                                width: 32,
+                                child: Switch(
+                                  value: m.enabled,
+                                  onChanged: (v) => _toggleMapping(i, v),
+                                  materialTapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ),
+                              ),
+                              title: Text(
+                                m.remotePort == m.localPort
+                                    ? 'tcp:${m.remotePort}'
+                                    : 'tcp:${m.remotePort} → tcp:${m.localPort}',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontFamily: 'monospace',
+                                  color: m.enabled
+                                      ? null
+                                      : Colors.grey,
+                                  decoration: m.enabled
+                                      ? null
+                                      : TextDecoration.lineThrough,
+                                ),
+                              ),
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IconButton(
+                                    icon: const Icon(Icons.edit,
+                                        size: 16),
+                                    onPressed: () => _startEdit(i),
+                                    tooltip: l10n.editMapping,
+                                    visualDensity:
+                                        VisualDensity.compact,
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.close,
+                                        size: 16),
+                                    onPressed: () =>
+                                        _removeMapping(i),
+                                    tooltip: l10n.portReverseRemove,
+                                    visualDensity:
+                                        VisualDensity.compact,
+                                  ),
+                                ],
                               ),
                             );
                           },
@@ -443,6 +577,58 @@ class _PortReverseDialogState extends State<_PortReverseDialog> {
           child: Text(l10n.confirm),
         ),
       ],
+    );
+  }
+
+  Widget _buildEditRow(int index) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      child: Row(
+        children: [
+          Expanded(
+            child: TextField(
+              controller: _editRemoteController,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                labelText: widget.l10n.devicePort,
+                border: const OutlineInputBorder(),
+                isDense: true,
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+              ),
+              style: const TextStyle(fontSize: 13),
+            ),
+          ),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 4),
+            child: Icon(Icons.arrow_forward, size: 16),
+          ),
+          Expanded(
+            child: TextField(
+              controller: _editLocalController,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                labelText: widget.l10n.hostPort,
+                border: const OutlineInputBorder(),
+                isDense: true,
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+              ),
+              style: const TextStyle(fontSize: 13),
+            ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.check, size: 18, color: Colors.green),
+            onPressed: () => _confirmEdit(index),
+            visualDensity: VisualDensity.compact,
+          ),
+          IconButton(
+            icon: const Icon(Icons.close, size: 18, color: Colors.grey),
+            onPressed: () => setState(() => _editingIndex = null),
+            visualDensity: VisualDensity.compact,
+          ),
+        ],
+      ),
     );
   }
 }

@@ -695,4 +695,97 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get removeAll => 'Remove All';
+
+  @override
+  String get autoMapping => 'Auto map on device connect';
+
+  @override
+  String get autoMappingEnabled => 'Auto mapping enabled';
+
+  @override
+  String get autoMappingDisabled => 'Auto mapping disabled';
+
+  @override
+  String get savedPorts => 'Saved Ports';
+
+  @override
+  String autoMappingApplied(int count) {
+    return 'Auto mapped $count ports';
+  }
+
+  @override
+  String get editMapping => 'Edit';
+
+  @override
+  String get portEnabled => 'Enabled';
+
+  @override
+  String get portDisabled => 'Disabled';
+
+  @override
+  String get launchEmulator => 'Launch Emulator';
+
+  @override
+  String get noEmulatorFound => 'No emulators available';
+
+  @override
+  String get emulatorNotFound =>
+      'Emulator not found, please verify Android SDK is installed';
+
+  @override
+  String emulatorLaunching(String name) {
+    return 'Launching emulator: $name';
+  }
+
+  @override
+  String get emulatorLaunchFailed => 'Failed to launch emulator';
+
+  @override
+  String get selectEmulator => 'Select Emulator';
+
+  @override
+  String get createEmulator => 'Create Emulator';
+
+  @override
+  String get deleteEmulator => 'Delete';
+
+  @override
+  String get avdName => 'Emulator Name';
+
+  @override
+  String get avdNameHint => 'Enter name (letters, no spaces)';
+
+  @override
+  String get systemImage => 'System Image';
+
+  @override
+  String get deviceProfile => 'Device Profile';
+
+  @override
+  String get create => 'Create';
+
+  @override
+  String get creating => 'Creating...';
+
+  @override
+  String get createSuccess => 'Emulator created successfully';
+
+  @override
+  String get createFailed => 'Create failed';
+
+  @override
+  String deleteConfirmEmulator(String name) {
+    return 'Delete emulator $name?';
+  }
+
+  @override
+  String get noSystemImages =>
+      'No system images found, please download via SDK Manager';
+
+  @override
+  String get noDeviceProfiles => 'No device profiles found';
+
+  @override
+  String get avdManagerNotFound =>
+      'avdmanager not found, please install Android SDK cmdline-tools';
 }

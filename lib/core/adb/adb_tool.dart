@@ -314,4 +314,181 @@ class AdbTool {
     final r = await _executeCommand(args);
     return r.output;
   }
+
+  // ---------- emulator ----------
+
+  /// Find emulator executable path based on ADB path.
+  /// Emulator is usually at <sdk>/emulator/emulator
+  static Future<String?> _getEmulatorPath() async {
+    final adbPath = AdbPathManager.currentAdbPath ?? await AdbPathManager.getAdbPath();
+    if (adbPath == null) return null;
+
+    // ADB is at <sdk>/platform-tools/adb, emulator at <sdk>/emulator/emulator
+    final sdkDir = File(adbPath).parent.parent.path;
+    final emulatorName = Platform.isWindows ? 'emulator.exe' : 'emulator';
+    final emulatorPath = '$sdkDir/emulator/$emulatorName';
+    if (await File(emulatorPath).exists()) return emulatorPath;
+
+    // Fallback: try system PATH
+    try {
+      final cmd = Platform.isWindows ? 'where' : 'which';
+      final r = await Process.run(cmd, ['emulator']);
+      if (r.exitCode == 0) {
+        final path = r.stdout.toString().trim().split('\n').first.trim();
+        if (path.isNotEmpty && await File(path).exists()) return path;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  /// List available AVDs
+  static Future<List<String>> listAvds() async {
+    final emulatorPath = await _getEmulatorPath();
+    if (emulatorPath == null) return [];
+    try {
+      final result = await Process.run(emulatorPath, ['-list-avds'])
+          .timeout(const Duration(seconds: 10));
+      if (result.exitCode != 0) return [];
+      return result.stdout
+          .toString()
+          .split('\n')
+          .map((l) => l.trim())
+          .where((l) => l.isNotEmpty)
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  /// Launch an emulator by AVD name. Returns the Process (non-blocking).
+  static Future<Process?> launchEmulator(String avdName) async {
+    final emulatorPath = await _getEmulatorPath();
+    if (emulatorPath == null) return null;
+    try {
+      return await Process.start(emulatorPath, ['-avd', avdName]);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Get SDK root directory
+  static Future<String?> getSdkDir() async {
+    final adbPath = AdbPathManager.currentAdbPath ?? await AdbPathManager.getAdbPath();
+    if (adbPath == null) return null;
+    return File(adbPath).parent.parent.path;
+  }
+
+  /// Find avdmanager executable path
+  static Future<String?> _getAvdManagerPath() async {
+    final sdkDir = await getSdkDir();
+    if (sdkDir == null) return null;
+
+    // Try cmdline-tools/latest/bin/avdmanager first
+    for (final sub in ['cmdline-tools/latest/bin', 'tools/bin']) {
+      final name = Platform.isWindows ? 'avdmanager.bat' : 'avdmanager';
+      final path = '$sdkDir/$sub/$name';
+      if (await File(path).exists()) return path;
+    }
+
+    // Fallback: system PATH
+    try {
+      final cmd = Platform.isWindows ? 'where' : 'which';
+      final r = await Process.run(cmd, ['avdmanager']);
+      if (r.exitCode == 0) {
+        final path = r.stdout.toString().trim().split('\n').first.trim();
+        if (path.isNotEmpty) return path;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  /// List installed system images from SDK directory
+  static Future<List<String>> listSystemImages() async {
+    final sdkDir = await getSdkDir();
+    if (sdkDir == null) return [];
+
+    final results = <String>[];
+    final sysImagesDir = Directory('$sdkDir/system-images');
+    if (!await sysImagesDir.exists()) return [];
+
+    // Structure: system-images/<api>/<variant>/<arch>/
+    try {
+      await for (final apiDir in sysImagesDir.list()) {
+        if (apiDir is! Directory) continue;
+        final apiName = apiDir.path.split('/').last;
+        await for (final variantDir in apiDir.list()) {
+          if (variantDir is! Directory) continue;
+          final variant = variantDir.path.split('/').last;
+          await for (final archDir in variantDir.list()) {
+            if (archDir is! Directory) continue;
+            final arch = archDir.path.split('/').last;
+            results.add('system-images;$apiName;$variant;$arch');
+          }
+        }
+      }
+    } catch (_) {}
+    return results;
+  }
+
+  /// List available device profiles
+  static Future<List<String>> listDeviceProfiles() async {
+    final avdManager = await _getAvdManagerPath();
+    if (avdManager == null) return [];
+    try {
+      final result = await Process.run(avdManager, ['list', 'device', '-c'])
+          .timeout(const Duration(seconds: 15));
+      if (result.exitCode != 0) return [];
+      return result.stdout
+          .toString()
+          .split('\n')
+          .map((l) => l.trim())
+          .where((l) => l.isNotEmpty)
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  /// Create a new AVD
+  static Future<(bool, String)> createAvd({
+    required String name,
+    required String systemImage,
+    required String device,
+  }) async {
+    final avdManager = await _getAvdManagerPath();
+    if (avdManager == null) return (false, 'avdmanager not found');
+    try {
+      final result = await Process.run(
+        avdManager,
+        [
+          'create', 'avd',
+          '-n', name,
+          '-k', systemImage,
+          '-d', device,
+          '--force',
+        ],
+        // Auto answer "no" to custom hardware profile question
+        environment: {'TERM': 'dumb'},
+        runInShell: false,
+      ).timeout(const Duration(seconds: 30));
+
+      final output = '${result.stdout}\n${result.stderr}'.trim();
+      return (result.exitCode == 0, output);
+    } catch (e) {
+      return (false, e.toString());
+    }
+  }
+
+  /// Delete an AVD
+  static Future<bool> deleteAvd(String name) async {
+    final avdManager = await _getAvdManagerPath();
+    if (avdManager == null) return false;
+    try {
+      final result = await Process.run(avdManager, ['delete', 'avd', '-n', name])
+          .timeout(const Duration(seconds: 15));
+      return result.exitCode == 0;
+    } catch (_) {
+      return false;
+    }
+  }
 }

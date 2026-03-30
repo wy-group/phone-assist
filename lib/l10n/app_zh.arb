@@ -288,5 +288,43 @@
   "portSameAsDevice": "本机端口与设备端口相同",
   "currentMappings": "当前映射",
   "noMappings": "暂无端口映射",
-  "removeAll": "全部移除"
+  "removeAll": "全部移除",
+  "autoMapping": "连接设备自动映射",
+  "autoMappingEnabled": "已开启自动映射",
+  "autoMappingDisabled": "已关闭自动映射",
+  "savedPorts": "已保存的端口",
+  "autoMappingApplied": "已自动映射 {count} 个端口",
+  "@autoMappingApplied": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "editMapping": "编辑",
+  "portEnabled": "已启用",
+  "portDisabled": "已禁用",
+
+  "launchEmulator": "启动模拟器",
+  "noEmulatorFound": "未找到可用的模拟器",
+  "emulatorNotFound": "未找到 emulator，请确认 Android SDK 已安装",
+  "emulatorLaunching": "正在启动模拟器: {name}",
+  "@emulatorLaunching": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "emulatorLaunchFailed": "启动模拟器失败",
+  "selectEmulator": "选择模拟器",
+  "createEmulator": "创建模拟器",
+  "deleteEmulator": "删除",
+  "avdName": "模拟器名称",
+  "avdNameHint": "输入名称(英文，无空格)",
+  "systemImage": "系统镜像",
+  "deviceProfile": "设备型号",
+  "create": "创建",
+  "creating": "创建中...",
+  "createSuccess": "模拟器创建成功",
+  "createFailed": "创建失败",
+  "deleteConfirmEmulator": "确定删除模拟器 {name} 吗？",
+  "@deleteConfirmEmulator": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "noSystemImages": "未找到系统镜像，请先通过 SDK Manager 下载",
+  "noDeviceProfiles": "未找到设备型号",
+  "avdManagerNotFound": "未找到 avdmanager，请确认 Android SDK cmdline-tools 已安装"
 }

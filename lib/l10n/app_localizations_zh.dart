@@ -691,4 +691,95 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get removeAll => '全部移除';
+
+  @override
+  String get autoMapping => '连接设备自动映射';
+
+  @override
+  String get autoMappingEnabled => '已开启自动映射';
+
+  @override
+  String get autoMappingDisabled => '已关闭自动映射';
+
+  @override
+  String get savedPorts => '已保存的端口';
+
+  @override
+  String autoMappingApplied(int count) {
+    return '已自动映射 $count 个端口';
+  }
+
+  @override
+  String get editMapping => '编辑';
+
+  @override
+  String get portEnabled => '已启用';
+
+  @override
+  String get portDisabled => '已禁用';
+
+  @override
+  String get launchEmulator => '启动模拟器';
+
+  @override
+  String get noEmulatorFound => '未找到可用的模拟器';
+
+  @override
+  String get emulatorNotFound => '未找到 emulator，请确认 Android SDK 已安装';
+
+  @override
+  String emulatorLaunching(String name) {
+    return '正在启动模拟器: $name';
+  }
+
+  @override
+  String get emulatorLaunchFailed => '启动模拟器失败';
+
+  @override
+  String get selectEmulator => '选择模拟器';
+
+  @override
+  String get createEmulator => '创建模拟器';
+
+  @override
+  String get deleteEmulator => '删除';
+
+  @override
+  String get avdName => '模拟器名称';
+
+  @override
+  String get avdNameHint => '输入名称(英文，无空格)';
+
+  @override
+  String get systemImage => '系统镜像';
+
+  @override
+  String get deviceProfile => '设备型号';
+
+  @override
+  String get create => '创建';
+
+  @override
+  String get creating => '创建中...';
+
+  @override
+  String get createSuccess => '模拟器创建成功';
+
+  @override
+  String get createFailed => '创建失败';
+
+  @override
+  String deleteConfirmEmulator(String name) {
+    return '确定删除模拟器 $name 吗？';
+  }
+
+  @override
+  String get noSystemImages => '未找到系统镜像，请先通过 SDK Manager 下载';
+
+  @override
+  String get noDeviceProfiles => '未找到设备型号';
+
+  @override
+  String get avdManagerNotFound =>
+      '未找到 avdmanager，请确认 Android SDK cmdline-tools 已安装';
 }

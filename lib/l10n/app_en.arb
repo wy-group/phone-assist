@@ -243,5 +243,43 @@
   "portSameAsDevice": "Host port same as device port",
   "currentMappings": "Current Mappings",
   "noMappings": "No port mappings",
-  "removeAll": "Remove All"
+  "removeAll": "Remove All",
+  "autoMapping": "Auto map on device connect",
+  "autoMappingEnabled": "Auto mapping enabled",
+  "autoMappingDisabled": "Auto mapping disabled",
+  "savedPorts": "Saved Ports",
+  "autoMappingApplied": "Auto mapped {count} ports",
+  "@autoMappingApplied": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "editMapping": "Edit",
+  "portEnabled": "Enabled",
+  "portDisabled": "Disabled",
+
+  "launchEmulator": "Launch Emulator",
+  "noEmulatorFound": "No emulators available",
+  "emulatorNotFound": "Emulator not found, please verify Android SDK is installed",
+  "emulatorLaunching": "Launching emulator: {name}",
+  "@emulatorLaunching": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "emulatorLaunchFailed": "Failed to launch emulator",
+  "selectEmulator": "Select Emulator",
+  "createEmulator": "Create Emulator",
+  "deleteEmulator": "Delete",
+  "avdName": "Emulator Name",
+  "avdNameHint": "Enter name (letters, no spaces)",
+  "systemImage": "System Image",
+  "deviceProfile": "Device Profile",
+  "create": "Create",
+  "creating": "Creating...",
+  "createSuccess": "Emulator created successfully",
+  "createFailed": "Create failed",
+  "deleteConfirmEmulator": "Delete emulator {name}?",
+  "@deleteConfirmEmulator": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "noSystemImages": "No system images found, please download via SDK Manager",
+  "noDeviceProfiles": "No device profiles found",
+  "avdManagerNotFound": "avdmanager not found, please install Android SDK cmdline-tools"
 }
