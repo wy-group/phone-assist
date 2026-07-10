@@ -10,6 +10,9 @@ import 'features/screen_mirror/screen_mirror_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'providers/settings_provider.dart';
 
+/// Current active tab index, used to prevent DropTarget conflicts in IndexedStack
+final activeTabProvider = StateProvider<int>((ref) => 0);
+
 class PhoneAssistApp extends ConsumerWidget {
   const PhoneAssistApp({super.key});
 
@@ -75,8 +78,10 @@ class _AppShellState extends ConsumerState<_AppShell> {
               Expanded(
                 child: NavigationRail(
                   selectedIndex: _selectedIndex,
-                  onDestinationSelected: (i) =>
-                      setState(() => _selectedIndex = i),
+                  onDestinationSelected: (i) {
+                    setState(() => _selectedIndex = i);
+                    ref.read(activeTabProvider.notifier).state = i;
+                  },
                   labelType: NavigationRailLabelType.all,
                   destinations: [
                     NavigationRailDestination(

@@ -782,4 +782,45 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get avdManagerNotFound =>
       '未找到 avdmanager，请确认 Android SDK cmdline-tools 已安装';
+
+  @override
+  String get usbInternet => 'USB共享上网';
+
+  @override
+  String get usbInternetStart => '开启USB上网';
+
+  @override
+  String get usbInternetStop => '关闭USB上网';
+
+  @override
+  String get usbInternetRunning => 'USB上网运行中';
+
+  @override
+  String get usbInternetStopped => 'USB上网已关闭';
+
+  @override
+  String usbInternetStartFailed(String error) {
+    return 'USB上网启动失败: $error';
+  }
+
+  @override
+  String get usbInternetNotAvailable =>
+      'gnirehtet 未找到，请将 gnirehtet 可执行文件放入系统 PATH 或联系开发者';
+
+  @override
+  String get usbInternetExtracting => '正在准备 gnirehtet...';
+
+  @override
+  String get usbInternetDesc => '通过USB让手机使用电脑的网络上网';
+
+  @override
+  String get dropFilesHere => '拖拽文件到此处上传';
+
+  @override
+  String get uploading => '上传中...';
+
+  @override
+  String uploadedCount(int count) {
+    return '已上传 $count 个文件';
+  }
 }

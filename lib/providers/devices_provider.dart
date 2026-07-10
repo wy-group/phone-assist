@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/adb/adb_tool.dart';
 import '../core/adb/port_mapping_manager.dart';
@@ -40,6 +39,9 @@ class DevicesState {
 class DevicesNotifier extends StateNotifier<DevicesState> {
   DevicesNotifier() : super(const DevicesState());
 
+  /// Incremented for every device-info load so stale loads can be ignored.
+  int _loadRequestId = 0;
+
   Future<void> refreshDevices() async {
     state = state.copyWith(isLoading: true);
     final newDevices = await AdbTool.getConnectedDevices();
@@ -60,10 +62,15 @@ class DevicesNotifier extends StateNotifier<DevicesState> {
       isLoading: false,
     );
 
+    AdbTool.selectedDeviceId = selected;
     if (selected != null) {
-      AdbTool.selectedDeviceId = selected;
       await _loadDeviceInfo(selected);
       await _autoApplyPortMappings();
+    } else {
+      state = state.copyWith(
+        deviceInfo: () => null,
+        centerInfo: () => null,
+      );
     }
   }
 
@@ -79,13 +86,15 @@ class DevicesNotifier extends StateNotifier<DevicesState> {
 
   Future<void> selectDevice(String? deviceId) async {
     state = state.copyWith(selectedDevice: () => deviceId);
+    AdbTool.selectedDeviceId = deviceId;
     if (deviceId != null) {
-      AdbTool.selectedDeviceId = deviceId;
       await _loadDeviceInfo(deviceId);
     } else {
+      _loadRequestId++; // invalidate any in-flight load
       state = state.copyWith(
         deviceInfo: () => null,
         centerInfo: () => null,
+        isLoading: false,
       );
     }
   }
@@ -99,7 +108,11 @@ class DevicesNotifier extends StateNotifier<DevicesState> {
   }
 
   Future<void> _loadDeviceInfo(String deviceId) async {
+    final requestId = ++_loadRequestId;
     state = state.copyWith(isLoading: true);
+    // Ignore stale results if the selection changed while loading.
+    bool isCurrent() =>
+        requestId == _loadRequestId && state.selectedDevice == deviceId;
     try {
     final args = ['-s', deviceId, 'shell', 'getprop'];
     final propsOutput = await AdbTool.executeRaw(args);
@@ -178,6 +191,8 @@ class DevicesNotifier extends StateNotifier<DevicesState> {
     final batteryStatus = BatteryStatus.fromCode(statusCode);
     final batteryLevel = level != null ? '$level%' : '';
 
+    if (!isCurrent()) return;
+
     state = state.copyWith(
       deviceInfo: () => DeviceInfoData(
         androidVersion: propMap['ro.build.version.release'] ?? '',
@@ -199,7 +214,9 @@ class DevicesNotifier extends StateNotifier<DevicesState> {
       isLoading: false,
     );
     } catch (e) {
-      state = state.copyWith(isLoading: false);
+      if (isCurrent()) {
+        state = state.copyWith(isLoading: false);
+      }
     }
   }
 }

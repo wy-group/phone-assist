@@ -281,5 +281,24 @@
   },
   "noSystemImages": "No system images found, please download via SDK Manager",
   "noDeviceProfiles": "No device profiles found",
-  "avdManagerNotFound": "avdmanager not found, please install Android SDK cmdline-tools"
+  "avdManagerNotFound": "avdmanager not found, please install Android SDK cmdline-tools",
+  "usbInternet": "USB Internet",
+  "usbInternetStart": "Enable USB Internet",
+  "usbInternetStop": "Disable USB Internet",
+  "usbInternetRunning": "USB internet is running",
+  "usbInternetStopped": "USB internet stopped",
+  "usbInternetStartFailed": "USB internet failed: {error}",
+  "@usbInternetStartFailed": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+  "usbInternetNotAvailable": "gnirehtet not found. Place the gnirehtet binary in system PATH or contact developer",
+  "usbInternetExtracting": "Preparing gnirehtet...",
+  "usbInternetDesc": "Share computer internet with phone via USB",
+
+  "dropFilesHere": "Drop files here to upload",
+  "uploading": "Uploading...",
+  "uploadedCount": "Uploaded {count} files",
+  "@uploadedCount": {
+    "placeholders": { "count": { "type": "int" } }
+  }
 }

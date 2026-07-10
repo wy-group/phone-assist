@@ -88,7 +88,8 @@ class AdbPathManager {
       final file = File(path);
       if (!await file.exists()) return false;
 
-      final result = await Process.run(path, ['version']);
+      final result = await Process.run(path, ['version'])
+          .timeout(const Duration(seconds: 5));
       return result.exitCode == 0 &&
           result.stdout.toString().contains('Android Debug Bridge');
     } catch (e) {

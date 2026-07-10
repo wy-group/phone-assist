@@ -22,9 +22,31 @@ class TipDialog extends StatelessWidget {
   }
 }
 
+NavigatorState? _openTipNavigator;
+Route<void>? _openTipRoute;
+
+/// Shows a tip dialog. If a tip is already open (e.g. "Installing..."
+/// followed by "Installation successful"), it is replaced instead of
+/// stacking a second dialog on top of it.
 void showTipDialog(BuildContext context, String text) {
-  showDialog(
+  final previousRoute = _openTipRoute;
+  if (previousRoute != null && previousRoute.isActive) {
+    _openTipNavigator?.removeRoute(previousRoute);
+  }
+  _openTipRoute = null;
+  _openTipNavigator = null;
+
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final route = DialogRoute<void>(
     context: context,
     builder: (_) => TipDialog(text: text),
   );
+  _openTipNavigator = navigator;
+  _openTipRoute = route;
+  navigator.push(route).whenComplete(() {
+    if (identical(_openTipRoute, route)) {
+      _openTipRoute = null;
+      _openTipNavigator = null;
+    }
+  });
 }

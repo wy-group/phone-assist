@@ -326,5 +326,24 @@
   },
   "noSystemImages": "未找到系统镜像，请先通过 SDK Manager 下载",
   "noDeviceProfiles": "未找到设备型号",
-  "avdManagerNotFound": "未找到 avdmanager，请确认 Android SDK cmdline-tools 已安装"
+  "avdManagerNotFound": "未找到 avdmanager，请确认 Android SDK cmdline-tools 已安装",
+  "usbInternet": "USB共享上网",
+  "usbInternetStart": "开启USB上网",
+  "usbInternetStop": "关闭USB上网",
+  "usbInternetRunning": "USB上网运行中",
+  "usbInternetStopped": "USB上网已关闭",
+  "usbInternetStartFailed": "USB上网启动失败: {error}",
+  "@usbInternetStartFailed": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+  "usbInternetNotAvailable": "gnirehtet 未找到，请将 gnirehtet 可执行文件放入系统 PATH 或联系开发者",
+  "usbInternetExtracting": "正在准备 gnirehtet...",
+  "usbInternetDesc": "通过USB让手机使用电脑的网络上网",
+
+  "dropFilesHere": "拖拽文件到此处上传",
+  "uploading": "上传中...",
+  "uploadedCount": "已上传 {count} 个文件",
+  "@uploadedCount": {
+    "placeholders": { "count": { "type": "int" } }
+  }
 }

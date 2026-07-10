@@ -17,6 +17,7 @@ enum AdbFunctionType {
   batteryStatus,
   screenResolution,
   developerOptions,
+  usbInternet,
   // app
   uninstall,
   launch,

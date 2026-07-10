@@ -788,4 +788,45 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get avdManagerNotFound =>
       'avdmanager not found, please install Android SDK cmdline-tools';
+
+  @override
+  String get usbInternet => 'USB Internet';
+
+  @override
+  String get usbInternetStart => 'Enable USB Internet';
+
+  @override
+  String get usbInternetStop => 'Disable USB Internet';
+
+  @override
+  String get usbInternetRunning => 'USB internet is running';
+
+  @override
+  String get usbInternetStopped => 'USB internet stopped';
+
+  @override
+  String usbInternetStartFailed(String error) {
+    return 'USB internet failed: $error';
+  }
+
+  @override
+  String get usbInternetNotAvailable =>
+      'gnirehtet not found. Place the gnirehtet binary in system PATH or contact developer';
+
+  @override
+  String get usbInternetExtracting => 'Preparing gnirehtet...';
+
+  @override
+  String get usbInternetDesc => 'Share computer internet with phone via USB';
+
+  @override
+  String get dropFilesHere => 'Drop files here to upload';
+
+  @override
+  String get uploading => 'Uploading...';
+
+  @override
+  String uploadedCount(int count) {
+    return 'Uploaded $count files';
+  }
 }

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 import 'package:desktop_multi_window/desktop_multi_window.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -130,7 +131,7 @@ class _ScreenMirrorScreenState extends ConsumerState<ScreenMirrorScreen> {
             children: [
               Expanded(
                 child: Center(
-                  child: state.imageBytes == null
+                  child: !state.hasFrame
                       ? _buildPlaceholder(context, state, notifier, l10n)
                       : _buildScreenView(context, state, notifier),
                 ),
@@ -198,7 +199,7 @@ class _ScreenMirrorScreenState extends ConsumerState<ScreenMirrorScreen> {
             ),
           const SizedBox(width: 12),
           // Scale slider
-          if (state.mode == MirrorMode.screencap && state.imageBytes != null) ...[
+          if (state.mode == MirrorMode.screencap && state.hasFrame) ...[
             Icon(Icons.zoom_out, size: 16, color: Colors.grey[600]),
             SizedBox(
               width: 120,
@@ -216,7 +217,7 @@ class _ScreenMirrorScreenState extends ConsumerState<ScreenMirrorScreen> {
           ],
           const Spacer(),
           // Pop out button
-          if (state.mode == MirrorMode.screencap && state.imageBytes != null)
+          if (state.mode == MirrorMode.screencap && state.hasFrame)
             IconButton(
               icon: const Icon(Icons.open_in_new, size: 20),
               tooltip: l10n.popoutWindow,
@@ -241,7 +242,7 @@ class _ScreenMirrorScreenState extends ConsumerState<ScreenMirrorScreen> {
                 ),
               ),
             ),
-          if (state.imageBytes != null) ...[
+          if (state.hasFrame) ...[
             const SizedBox(width: 8),
             Text(
               '${state.screenWidth}×${state.screenHeight}',
@@ -301,7 +302,8 @@ class _ScreenMirrorScreenState extends ConsumerState<ScreenMirrorScreen> {
             borderRadius: BorderRadius.circular(13),
             child: _InteractiveScreen(
               notifier: notifier,
-              imageBytes: state.imageBytes!,
+              image: state.image,
+              imageBytes: state.imageBytes,
             ),
           ),
         ),
@@ -406,10 +408,12 @@ class _SideButton extends StatelessWidget {
 
 class _InteractiveScreen extends StatefulWidget {
   final ScreenMirrorNotifier notifier;
-  final Uint8List imageBytes;
+  final ui.Image? image;
+  final Uint8List? imageBytes;
 
   const _InteractiveScreen({
     required this.notifier,
+    required this.image,
     required this.imageBytes,
   });
 
@@ -457,11 +461,16 @@ class _InteractiveScreenState extends State<_InteractiveScreen> {
             _start = null;
             _end = null;
           },
-          child: Image.memory(
-            widget.imageBytes,
-            fit: BoxFit.contain,
-            gaplessPlayback: true,
-          ),
+          child: widget.image != null
+              ? RawImage(
+                  image: widget.image,
+                  fit: BoxFit.contain,
+                )
+              : Image.memory(
+                  widget.imageBytes!,
+                  fit: BoxFit.contain,
+                  gaplessPlayback: true,
+                ),
         );
       },
     );

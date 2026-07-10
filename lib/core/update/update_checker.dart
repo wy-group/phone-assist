@@ -67,7 +67,7 @@ class UpdateChecker {
       final tagName = data['tag_name'] as String? ?? '';
       final latestVersion = tagName.startsWith('v') ? tagName.substring(1) : tagName;
 
-      if (_isNewer(latestVersion, currentVersion)) {
+      if (isNewer(latestVersion, currentVersion)) {
         final rawAssets = data['assets'] as List<dynamic>? ?? [];
         final assets = rawAssets.map((a) {
           final map = a as Map<String, dynamic>;
@@ -92,11 +92,17 @@ class UpdateChecker {
     }
   }
 
+  /// Numeric value of one version segment; "1-beta" counts as 1.
+  static int _segmentValue(String segment) {
+    final digits = RegExp(r'^\d+').firstMatch(segment)?.group(0);
+    return digits == null ? 0 : int.parse(digits);
+  }
+
   /// Returns true if [remote] is newer than [local].
   /// Compares semantic version segments (e.g. "1.2.0" vs "1.0.0").
-  static bool _isNewer(String remote, String local) {
-    final r = remote.split('.').map((e) => int.tryParse(e) ?? 0).toList();
-    final l = local.split('.').map((e) => int.tryParse(e) ?? 0).toList();
+  static bool isNewer(String remote, String local) {
+    final r = remote.split('.').map(_segmentValue).toList();
+    final l = local.split('.').map(_segmentValue).toList();
 
     final len = r.length > l.length ? r.length : l.length;
     for (var i = 0; i < len; i++) {

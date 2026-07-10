@@ -43,15 +43,17 @@ class FileBrowserNotifier extends StateNotifier<FileBrowserState> {
     state = state.copyWith(isLoading: true, error: () => null);
 
     final result = await AdbTool.listFiles(targetPath);
-    if (!result.success) {
+    final files = parseLsOutput(result.output, targetPath);
+    // `ls` exits non-zero when some entries are unreadable (e.g.
+    // /sdcard/Android/data on Android 11+) but still lists the rest —
+    // only treat it as an error when nothing could be parsed.
+    if (!result.success && files.isEmpty) {
       state = state.copyWith(
         isLoading: false,
         error: () => result.errorMessage ?? 'Load failed',
       );
       return;
     }
-
-    final files = _parseLsOutput(result.output, targetPath);
 
     // Update path history
     var history = List<String>.from(state.pathHistory);
@@ -72,7 +74,8 @@ class FileBrowserNotifier extends StateNotifier<FileBrowserState> {
     );
   }
 
-  List<DeviceFile> _parseLsOutput(String output, String parentPath) {
+  /// Parse `ls -la` output into [DeviceFile]s. Public for testing.
+  List<DeviceFile> parseLsOutput(String output, String parentPath) {
     final files = <DeviceFile>[];
     for (final line in output.split('\n')) {
       if (line.isEmpty || line.startsWith('total')) continue;
@@ -153,7 +156,9 @@ class FileBrowserNotifier extends StateNotifier<FileBrowserState> {
   }
 
   Future<void> enterDirectory(DeviceFile file) async {
-    if (!file.isDirectory) return;
+    // Symlinks are enterable too (e.g. /sdcard -> /storage/self/primary);
+    // `ls` follows the link, so a symlinked directory lists its target.
+    if (!file.isDirectory && !file.isSymlink) return;
     await loadDirectory(file.path);
   }
 
@@ -178,6 +183,19 @@ class FileBrowserNotifier extends StateNotifier<FileBrowserState> {
     final fileName = result.files.single.name;
     final cleanRemote =
         remotePath.endsWith('/') ? remotePath : '$remotePath/';
+    final r = await AdbTool.pushFile(localPath, '$cleanRemote$fileName');
+    if (r.success) {
+      await loadDirectory();
+    }
+    return r.success;
+  }
+
+  /// Upload a local file by its path to the current remote directory
+  Future<bool> uploadLocalFile(String localPath) async {
+    final fileName = localPath.split('/').last.split('\\').last;
+    final cleanRemote = state.currentPath.endsWith('/')
+        ? state.currentPath
+        : '${state.currentPath}/';
     final r = await AdbTool.pushFile(localPath, '$cleanRemote$fileName');
     if (r.success) {
       await loadDirectory();

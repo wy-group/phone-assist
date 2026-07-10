@@ -1,7 +1,7 @@
 name: phone_assist
 description: "A cross-platform phone assistant tool."
 publish_to: 'none'
-version: 1.0.2+3
+version: 1.1.0+4
 
 environment:
   sdk: ^3.9.2
@@ -21,6 +21,8 @@ dependencies:
   path: ^1.9.0
   url_launcher: ^6.2.0
   package_info_plus: ^8.0.0
+  desktop_drop: ^0.7.0
+  path_provider: ^2.1.5
 
 dev_dependencies:
   flutter_test:
@@ -37,3 +39,9 @@ flutter:
 
   assets:
     - assets/icons/
+    - assets/bin/gnirehtet/macos/
+    - assets/bin/gnirehtet/windows/
+    - assets/bin/gnirehtet/linux/
+    - assets/bin/scrcpy/macos/
+    - assets/bin/scrcpy/windows/
+    - assets/bin/scrcpy/linux/

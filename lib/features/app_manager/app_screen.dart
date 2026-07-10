@@ -1,8 +1,10 @@
+import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:phone_assist/l10n/app_localizations.dart';
 import '../../models/adb_function.dart';
 import '../../models/app_info.dart';
+import '../../app.dart';
 import '../../providers/app_provider.dart';
 import '../../providers/devices_provider.dart';
 import '../../widgets/grid_item_card.dart';
@@ -28,6 +30,8 @@ class AppScreen extends ConsumerStatefulWidget {
 
 class _AppScreenState extends ConsumerState<AppScreen> {
   bool _loaded = false;
+  bool _dragging = false;
+  bool _installing = false;
 
   @override
   Widget build(BuildContext context) {
@@ -117,30 +121,113 @@ class _AppScreenState extends ConsumerState<AppScreen> {
       }
     });
 
-    return Row(
-      children: [
-        // Left: app list
-        SizedBox(
-          width: 280,
-          child: _AppListSection(
-            appList: state.appList,
-            selectedApp: state.selectedApp,
-            onAppSelected: (app) {
-              notifier.selectApp(app);
-            },
+    final isActive = ref.watch(activeTabProvider) == 2;
+
+    return DropTarget(
+      onDragEntered: (_) { if (isActive) setState(() => _dragging = true); },
+      onDragExited: (_) => setState(() => _dragging = false),
+      onDragDone: (details) async {
+        if (!isActive) return;
+        setState(() { _dragging = false; _installing = true; });
+        final apks = details.files
+            .where((f) => f.path.toLowerCase().endsWith('.apk'))
+            .toList();
+        if (apks.isEmpty) {
+          setState(() => _installing = false);
+          if (mounted) showTipDialog(context, l10n.apkNotSelected);
+          return;
+        }
+        for (final apk in apks) {
+          await notifier.installApkFromPath(apk.path);
+        }
+        if (mounted) setState(() => _installing = false);
+      },
+      child: Stack(
+        children: [
+          Row(
+            children: [
+              // Left: app list
+              SizedBox(
+                width: 280,
+                child: _AppListSection(
+                  appList: state.appList,
+                  selectedApp: state.selectedApp,
+                  isLoading: state.isLoading,
+                  onAppSelected: (app) {
+                    notifier.selectApp(app);
+                  },
+                ),
+              ),
+              // Right: info & functions
+              Expanded(
+                child: _AppInfoAndFunctions(
+                  selectedApp: state.selectedApp,
+                  appInfo: state.appInfo,
+                  functions: items,
+                  l10n: l10n,
+                  onAction: (type) => notifier.executeAction(type),
+                ),
+              ),
+            ],
           ),
-        ),
-        // Right: info & functions
-        Expanded(
-          child: _AppInfoAndFunctions(
-            selectedApp: state.selectedApp,
-            appInfo: state.appInfo,
-            functions: items,
-            l10n: l10n,
-            onAction: (type) => notifier.executeAction(type),
-          ),
-        ),
-      ],
+          // Drag overlay
+          if (_dragging)
+            Positioned.fill(
+              child: Container(
+                color: Colors.green.withValues(alpha: 0.1),
+                child: Center(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 20),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: Colors.green, width: 2),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.1),
+                          blurRadius: 20,
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.android, size: 48, color: Colors.green),
+                        const SizedBox(height: 12),
+                        Text(l10n.installApp,
+                            style: const TextStyle(fontSize: 16, color: Colors.green, fontWeight: FontWeight.w600)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          // Installing overlay
+          if (_installing)
+            Positioned.fill(
+              child: Container(
+                color: Colors.black.withValues(alpha: 0.3),
+                child: Center(
+                  child: Container(
+                    padding: const EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const CircularProgressIndicator(),
+                        const SizedBox(height: 16),
+                        Text(l10n.installing),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -148,11 +235,13 @@ class _AppScreenState extends ConsumerState<AppScreen> {
 class _AppListSection extends StatefulWidget {
   final List<AppInfo> appList;
   final AppInfo? selectedApp;
+  final bool isLoading;
   final ValueChanged<AppInfo> onAppSelected;
 
   const _AppListSection({
     required this.appList,
     required this.selectedApp,
+    required this.isLoading,
     required this.onAppSelected,
   });
 
@@ -229,7 +318,7 @@ class _AppListSectionState extends State<_AppListSection> {
           const SizedBox(height: 4),
           // App list
           Expanded(
-            child: widget.appList.isEmpty
+            child: widget.isLoading && widget.appList.isEmpty
                 ? const Center(child: CircularProgressIndicator())
                 : filtered.isEmpty
                     ? Center(

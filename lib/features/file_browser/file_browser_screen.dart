@@ -1,7 +1,9 @@
+import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:phone_assist/l10n/app_localizations.dart';
 import '../../models/device_file.dart';
+import '../../app.dart';
 import '../../providers/devices_provider.dart';
 import '../../providers/file_browser_provider.dart';
 import '../../widgets/tip_dialog.dart';
@@ -17,6 +19,8 @@ class _FileBrowserScreenState extends ConsumerState<FileBrowserScreen> {
   bool _loaded = false;
   String _searchQuery = '';
   String? _lastPath;
+  bool _dragging = false;
+  bool _uploading = false;
 
   @override
   Widget build(BuildContext context) {
@@ -64,64 +68,143 @@ class _FileBrowserScreenState extends ConsumerState<FileBrowserScreen> {
                 f.name.toLowerCase().contains(_searchQuery.toLowerCase()))
             .toList();
 
-    return Row(
-      children: [
-        // Left: quick nav
-        _QuickNav(notifier: notifier, currentPath: state.currentPath, l10n: l10n),
-        const VerticalDivider(width: 1),
-        // Right: file list
-        Expanded(
-          child: Column(
+    final isActive = ref.watch(activeTabProvider) == 3;
+
+    return DropTarget(
+      onDragEntered: (_) { if (isActive) setState(() => _dragging = true); },
+      onDragExited: (_) => setState(() => _dragging = false),
+      onDragDone: (details) async {
+        if (!isActive) return;
+        setState(() { _dragging = false; _uploading = true; });
+        int uploaded = 0;
+        for (final file in details.files) {
+          final success = await notifier.uploadLocalFile(file.path);
+          if (success) uploaded++;
+        }
+        if (!mounted) return;
+        setState(() => _uploading = false);
+        showTipDialog(this.context,
+            uploaded > 0 ? l10n.uploadedCount(uploaded) : l10n.uploadFailed);
+      },
+      child: Stack(
+        children: [
+          Row(
             children: [
-              _Toolbar(state: state, notifier: notifier, l10n: l10n),
-              const Divider(height: 1),
-              _PathBreadcrumb(state: state, notifier: notifier),
-              const Divider(height: 1),
-              // Search bar
-              _SearchBar(
-                query: _searchQuery,
-                onChanged: (v) => setState(() => _searchQuery = v),
-                resultCount:
-                    _searchQuery.isEmpty ? null : filteredFiles.length,
-                l10n: l10n,
-              ),
-              if (_searchQuery.isNotEmpty) const Divider(height: 1),
+              // Left: quick nav
+              _QuickNav(notifier: notifier, currentPath: state.currentPath, l10n: l10n),
+              const VerticalDivider(width: 1),
+              // Right: file list
               Expanded(
-          child: state.isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : state.error != null
-                  ? Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.error_outline,
-                              size: 48, color: Colors.red[300]),
-                          const SizedBox(height: 8),
-                          Text(state.error!,
-                              style: const TextStyle(color: Colors.grey)),
-                          const SizedBox(height: 16),
-                          FilledButton.icon(
-                            onPressed: () => notifier.loadDirectory(),
-                            icon: const Icon(Icons.refresh),
-                            label: Text(l10n.refreshFiles),
-                          ),
-                        ],
-                      ),
-                    )
-                  : filteredFiles.isEmpty
-                      ? Center(
-                          child: Text(l10n.emptyDirectory,
-                              style: const TextStyle(color: Colors.grey)))
-                      : _FileListView(
-                          files: filteredFiles,
-                          notifier: notifier,
-                          l10n: l10n,
-                        ),
+                child: Column(
+                  children: [
+                    _Toolbar(state: state, notifier: notifier, l10n: l10n),
+                    const Divider(height: 1),
+                    _PathBreadcrumb(state: state, notifier: notifier),
+                    const Divider(height: 1),
+                    // Search bar
+                    _SearchBar(
+                      query: _searchQuery,
+                      onChanged: (v) => setState(() => _searchQuery = v),
+                      resultCount:
+                          _searchQuery.isEmpty ? null : filteredFiles.length,
+                      l10n: l10n,
+                    ),
+                    if (_searchQuery.isNotEmpty) const Divider(height: 1),
+                    Expanded(
+                child: state.isLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : state.error != null
+                        ? Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.error_outline,
+                                    size: 48, color: Colors.red[300]),
+                                const SizedBox(height: 8),
+                                Text(state.error!,
+                                    style: const TextStyle(color: Colors.grey)),
+                                const SizedBox(height: 16),
+                                FilledButton.icon(
+                                  onPressed: () => notifier.loadDirectory(),
+                                  icon: const Icon(Icons.refresh),
+                                  label: Text(l10n.refreshFiles),
+                                ),
+                              ],
+                            ),
+                          )
+                        : filteredFiles.isEmpty
+                            ? Center(
+                                child: Text(l10n.emptyDirectory,
+                                    style: const TextStyle(color: Colors.grey)))
+                            : _FileListView(
+                                files: filteredFiles,
+                                notifier: notifier,
+                                l10n: l10n,
+                              ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
-        ),
-      ],
+          // Drag overlay
+          if (_dragging)
+            Positioned.fill(
+              child: Container(
+                color: Colors.blue.withValues(alpha: 0.1),
+                child: Center(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 20),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: Colors.blue, width: 2),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.1),
+                          blurRadius: 20,
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.cloud_upload, size: 48, color: Colors.blue),
+                        const SizedBox(height: 12),
+                        Text(l10n.dropFilesHere,
+                            style: const TextStyle(fontSize: 16, color: Colors.blue, fontWeight: FontWeight.w600)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          // Uploading overlay
+          if (_uploading)
+            Positioned.fill(
+              child: Container(
+                color: Colors.black.withValues(alpha: 0.3),
+                child: Center(
+                  child: Container(
+                    padding: const EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const CircularProgressIndicator(),
+                        const SizedBox(height: 16),
+                        Text(l10n.uploading),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -552,9 +635,12 @@ class _FileRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: file.isDirectory ? () => notifier.enterDirectory(file) : null,
-      onDoubleTap:
-          !file.isDirectory ? () => _downloadFile(context) : null,
+      onTap: file.isDirectory || file.isSymlink
+          ? () => notifier.enterDirectory(file)
+          : null,
+      onDoubleTap: !file.isDirectory && !file.isSymlink
+          ? () => _downloadFile(context)
+          : null,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         child: Row(

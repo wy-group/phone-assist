@@ -1561,6 +1561,78 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'未找到 avdmanager，请确认 Android SDK cmdline-tools 已安装'**
   String get avdManagerNotFound;
+
+  /// No description provided for @usbInternet.
+  ///
+  /// In zh, this message translates to:
+  /// **'USB共享上网'**
+  String get usbInternet;
+
+  /// No description provided for @usbInternetStart.
+  ///
+  /// In zh, this message translates to:
+  /// **'开启USB上网'**
+  String get usbInternetStart;
+
+  /// No description provided for @usbInternetStop.
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭USB上网'**
+  String get usbInternetStop;
+
+  /// No description provided for @usbInternetRunning.
+  ///
+  /// In zh, this message translates to:
+  /// **'USB上网运行中'**
+  String get usbInternetRunning;
+
+  /// No description provided for @usbInternetStopped.
+  ///
+  /// In zh, this message translates to:
+  /// **'USB上网已关闭'**
+  String get usbInternetStopped;
+
+  /// No description provided for @usbInternetStartFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'USB上网启动失败: {error}'**
+  String usbInternetStartFailed(String error);
+
+  /// No description provided for @usbInternetNotAvailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'gnirehtet 未找到，请将 gnirehtet 可执行文件放入系统 PATH 或联系开发者'**
+  String get usbInternetNotAvailable;
+
+  /// No description provided for @usbInternetExtracting.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在准备 gnirehtet...'**
+  String get usbInternetExtracting;
+
+  /// No description provided for @usbInternetDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'通过USB让手机使用电脑的网络上网'**
+  String get usbInternetDesc;
+
+  /// No description provided for @dropFilesHere.
+  ///
+  /// In zh, this message translates to:
+  /// **'拖拽文件到此处上传'**
+  String get dropFilesHere;
+
+  /// No description provided for @uploading.
+  ///
+  /// In zh, this message translates to:
+  /// **'上传中...'**
+  String get uploading;
+
+  /// No description provided for @uploadedCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'已上传 {count} 个文件'**
+  String uploadedCount(int count);
 }
 
 class _AppLocalizationsDelegate

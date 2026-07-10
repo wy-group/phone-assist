@@ -170,7 +170,8 @@ class AppNotifier extends StateNotifier<AppState> {
           var granted = 0;
           for (final perm in permissions) {
             final r = await AdbTool.exec('pm grant $pkg $perm');
-            if (!r.toLowerCase().contains('exception')) granted++;
+            // `pm grant` prints nothing on success and an error otherwise
+            if (r.trim().isEmpty) granted++;
           }
           showTip('Grant completed: $pkg\n($granted/${permissions.length})');
         case AdbFunctionType.getPath:
@@ -187,6 +188,17 @@ class AppNotifier extends StateNotifier<AppState> {
       }
     } catch (e) {
       showTip('Operation failed: $e');
+    }
+  }
+
+  Future<void> installApkFromPath(String localPath) async {
+    showTip('Installing...');
+    final success = await AdbTool.installApk(localPath);
+    if (success) {
+      await getAppList();
+      showTip('Installation successful');
+    } else {
+      showTip('Installation failed');
     }
   }
 

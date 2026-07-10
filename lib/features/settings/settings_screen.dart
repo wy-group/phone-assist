@@ -191,7 +191,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       showTipDialog(context, l10n.adbPathSuccessMessage(path));
     } else {
       // 验证失败也先保存路径，让用户能看到选了什么
-      AdbPathManager.forceSetPath(path);
+      await AdbPathManager.forceSetPath(path);
+      if (!mounted) return;
       setState(() => _adbPath = path);
       showTipDialog(context, '${l10n.adbPathSuccessMessage(path)}\n\n(ADB validation skipped due to sandbox)');
     }
@@ -281,11 +282,17 @@ class _UpdateDialogState extends State<_UpdateDialog> {
 
       try {
         int received = 0;
+        double lastShown = 0;
         await for (final chunk in response.stream) {
           sink.add(chunk);
           received += chunk.length;
           if (totalBytes > 0) {
-            setState(() => _progress = received / totalBytes);
+            final p = received / totalBytes;
+            // Throttle UI updates to whole-percent steps
+            if (p - lastShown >= 0.01 || p >= 1.0) {
+              lastShown = p;
+              if (mounted) setState(() => _progress = p);
+            }
           }
         }
       } finally {

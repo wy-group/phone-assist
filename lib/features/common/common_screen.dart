@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:phone_assist/l10n/app_localizations.dart';
 import '../../core/adb/adb_tool.dart';
 import '../../core/adb/port_mapping_manager.dart';
+import '../../core/tools/gnirehtet_manager.dart';
 import '../../models/adb_function.dart';
 import '../../providers/common_provider.dart';
 import '../../widgets/grid_item_card.dart';
@@ -53,6 +54,10 @@ class CommonScreen extends ConsumerWidget {
           title: l10n.portReverse,
           icon: Icons.swap_horiz,
           type: AdbFunctionType.portReverse),
+      AdbFunction(
+          title: l10n.usbInternet,
+          icon: Icons.usb,
+          type: AdbFunctionType.usbInternet),
     ];
 
     final sysItems = [
@@ -101,6 +106,9 @@ class CommonScreen extends ConsumerWidget {
       }
       if (next.showPortReverseDialog && !(prev?.showPortReverseDialog ?? false)) {
         _showPortReverseDialog(context, notifier, l10n);
+      }
+      if (next.showUsbInternetDialog && !(prev?.showUsbInternetDialog ?? false)) {
+        _showUsbInternetDialog(context, notifier, l10n);
       }
     });
 
@@ -184,6 +192,16 @@ class CommonScreen extends ConsumerWidget {
       builder: (ctx) => _PortReverseDialog(notifier: notifier, l10n: l10n),
     ).then((_) {
       notifier.setShowPortReverseDialog(false);
+    });
+  }
+
+  void _showUsbInternetDialog(
+      BuildContext context, CommonNotifier notifier, AppLocalizations l10n) {
+    showDialog(
+      context: context,
+      builder: (ctx) => _UsbInternetDialog(notifier: notifier, l10n: l10n),
+    ).then((_) {
+      notifier.setShowUsbInternetDialog(false);
     });
   }
 
@@ -303,7 +321,16 @@ class _PortReverseDialogState extends State<_PortReverseDialog> {
       widget.notifier.showTip(widget.l10n.portReverseFailed);
       return;
     }
-    setState(() => _savedMappings.add(mapping));
+    setState(() {
+      // adb keeps one mapping per remote port — mirror that in the list
+      final existing =
+          _savedMappings.indexWhere((m) => m.remotePort == remotePort);
+      if (existing >= 0) {
+        _savedMappings[existing] = mapping;
+      } else {
+        _savedMappings.add(mapping);
+      }
+    });
     await _save();
     _remotePortController.clear();
     _localPortController.clear();
@@ -629,6 +656,199 @@ class _PortReverseDialogState extends State<_PortReverseDialog> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _UsbInternetDialog extends StatefulWidget {
+  final CommonNotifier notifier;
+  final AppLocalizations l10n;
+
+  const _UsbInternetDialog({required this.notifier, required this.l10n});
+
+  @override
+  State<_UsbInternetDialog> createState() => _UsbInternetDialogState();
+}
+
+class _UsbInternetDialogState extends State<_UsbInternetDialog> {
+  bool _checking = true;
+  bool _available = false;
+  bool _running = false;
+  bool _toggling = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkStatus();
+  }
+
+  Future<void> _checkStatus() async {
+    setState(() => _checking = true);
+    final available = await GnirehtetManager.isAvailable();
+    if (mounted) {
+      setState(() {
+        _checking = false;
+        _available = available;
+        _running = GnirehtetManager.isRunning;
+      });
+    }
+  }
+
+  Future<void> _toggle() async {
+    setState(() {
+      _toggling = true;
+      _error = null;
+    });
+
+    if (_running) {
+      await GnirehtetManager.stop();
+      if (mounted) {
+        setState(() {
+          _running = false;
+          _toggling = false;
+        });
+      }
+    } else {
+      final (success, message) = await GnirehtetManager.start();
+      if (mounted) {
+        setState(() {
+          _running = success;
+          _toggling = false;
+          if (!success) _error = message;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = widget.l10n;
+    return AlertDialog(
+      title: Row(
+        children: [
+          const Icon(Icons.usb, color: Colors.blue),
+          const SizedBox(width: 8),
+          Text(l10n.usbInternet),
+        ],
+      ),
+      content: SizedBox(
+        width: 380,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Description
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.blue.shade50,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.info_outline, color: Colors.blue.shade700, size: 20),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(l10n.usbInternetDesc,
+                        style: TextStyle(fontSize: 13, color: Colors.blue.shade700)),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            if (_checking)
+              const Padding(
+                padding: EdgeInsets.all(16),
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            else if (!_available)
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.orange.shade50,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.warning_amber, color: Colors.orange.shade700, size: 20),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(l10n.usbInternetNotAvailable,
+                          style: TextStyle(fontSize: 13, color: Colors.orange.shade700)),
+                    ),
+                  ],
+                ),
+              )
+            else ...[
+              // Status indicator
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: BoxDecoration(
+                  color: _running ? Colors.green.shade50 : Colors.grey.shade100,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: _running ? Colors.green.shade300 : Colors.grey.shade300,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: _running ? Colors.green : Colors.grey,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      _running ? l10n.usbInternetRunning : l10n.usbInternetStopped,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w500,
+                        color: _running ? Colors.green.shade700 : Colors.grey.shade600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              // Toggle button
+              SizedBox(
+                width: double.infinity,
+                child: _toggling
+                    ? const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(8),
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      )
+                    : FilledButton.icon(
+                        onPressed: _toggle,
+                        icon: Icon(_running ? Icons.stop : Icons.play_arrow),
+                        label: Text(_running ? l10n.usbInternetStop : l10n.usbInternetStart),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: _running ? Colors.red : Colors.green,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                      ),
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  l10n.usbInternetStartFailed(_error!),
+                  style: const TextStyle(color: Colors.red, fontSize: 12),
+                ),
+              ],
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.confirm),
+        ),
+      ],
     );
   }
 }

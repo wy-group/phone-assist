@@ -124,11 +124,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       BuildContext context, AppLocalizations l10n, DevicesNotifier notifier) async {
     showDialog(
       context: context,
-      builder: (_) => _EmulatorDialog(l10n: l10n, onLaunched: () {
-        // Refresh devices after a delay to pick up the new emulator
-        Future.delayed(const Duration(seconds: 5), () {
-          if (mounted) notifier.refreshDevices();
-        });
+      builder: (_) => _EmulatorDialog(l10n: l10n, onLaunched: () async {
+        // Emulators take a while to boot — poll until a new device
+        // shows up (or give up after ~60s).
+        final before = ref.read(devicesProvider).devices.length;
+        for (var i = 0; i < 12; i++) {
+          await Future.delayed(const Duration(seconds: 5));
+          if (!mounted) return;
+          await notifier.refreshDevices();
+          if (!mounted) return;
+          if (ref.read(devicesProvider).devices.length > before) return;
+        }
       }),
     );
   }
@@ -554,7 +560,7 @@ class _CreateAvdDialogState extends State<_CreateAvdDialog> {
                     )
                   else
                     DropdownButtonFormField<String>(
-                      value: _selectedImage,
+                      initialValue: _selectedImage,
                       decoration: InputDecoration(
                         labelText: l10n.systemImage,
                         border: const OutlineInputBorder(),
@@ -587,7 +593,7 @@ class _CreateAvdDialogState extends State<_CreateAvdDialog> {
                     )
                   else
                     DropdownButtonFormField<String>(
-                      value: _selectedDevice,
+                      initialValue: _selectedDevice,
                       decoration: InputDecoration(
                         labelText: l10n.deviceProfile,
                         border: const OutlineInputBorder(),

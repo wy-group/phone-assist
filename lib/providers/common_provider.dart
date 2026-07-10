@@ -8,12 +8,14 @@ class CommonState {
   final bool showDialog;
   final bool showInputDialog;
   final bool showPortReverseDialog;
+  final bool showUsbInternetDialog;
 
   const CommonState({
     this.dialogMessage,
     this.showDialog = false,
     this.showInputDialog = false,
     this.showPortReverseDialog = false,
+    this.showUsbInternetDialog = false,
   });
 
   CommonState copyWith({
@@ -21,6 +23,7 @@ class CommonState {
     bool? showDialog,
     bool? showInputDialog,
     bool? showPortReverseDialog,
+    bool? showUsbInternetDialog,
   }) {
     return CommonState(
       dialogMessage:
@@ -28,6 +31,7 @@ class CommonState {
       showDialog: showDialog ?? this.showDialog,
       showInputDialog: showInputDialog ?? this.showInputDialog,
       showPortReverseDialog: showPortReverseDialog ?? this.showPortReverseDialog,
+      showUsbInternetDialog: showUsbInternetDialog ?? this.showUsbInternetDialog,
     );
   }
 }
@@ -90,6 +94,8 @@ class CommonNotifier extends StateNotifier<CommonState> {
         case AdbFunctionType.developerOptions:
           await _execAndShow(
               'am start -a android.settings.APPLICATION_DEVELOPMENT_SETTINGS');
+        case AdbFunctionType.usbInternet:
+          state = state.copyWith(showUsbInternetDialog: true);
         default:
           break;
       }
@@ -160,7 +166,7 @@ class CommonNotifier extends StateNotifier<CommonState> {
     // Works on most Android versions, but output needs hex parsing
     result = await AdbTool.exec('service call clipboard 2 i32 1 i32 0');
     if (result.contains('Parcel')) {
-      final text = _parseClipboardHex(result);
+      final text = parseClipboardHex(result);
       if (text.isNotEmpty) {
         showTip(text);
         return;
@@ -170,7 +176,7 @@ class CommonNotifier extends StateNotifier<CommonState> {
     // Method 3: try older transaction code
     result = await AdbTool.exec('service call clipboard 1 i32 1 i32 0');
     if (result.contains('Parcel')) {
-      final text = _parseClipboardHex(result);
+      final text = parseClipboardHex(result);
       if (text.isNotEmpty) {
         showTip(text);
         return;
@@ -180,7 +186,9 @@ class CommonNotifier extends StateNotifier<CommonState> {
     showTip('Clipboard is empty or cannot be read');
   }
 
-  String _parseClipboardHex(String raw) {
+  /// Parse `service call clipboard` Parcel hex dump into text.
+  /// Public for testing.
+  String parseClipboardHex(String raw) {
     // Extract all hex data between 0x addresses
     // Format: 0x00000010: 006c006c 006f0048 00000065 ... '..l.l.o.H...e...'
     final lines = raw.split('\n');
@@ -227,6 +235,10 @@ class CommonNotifier extends StateNotifier<CommonState> {
 
   void setShowPortReverseDialog(bool show) {
     state = state.copyWith(showPortReverseDialog: show);
+  }
+
+  void setShowUsbInternetDialog(bool show) {
+    state = state.copyWith(showUsbInternetDialog: show);
   }
 
   Future<List<String>> getReverseMappings() async {
